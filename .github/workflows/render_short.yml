@@ -6,7 +6,7 @@ on:
       topic:
         description: "Optional topic label"
         required: false
-        default: "AI Agents v3"
+        default: "AI Agents v4"
 
 permissions:
   contents: write
@@ -29,7 +29,7 @@ jobs:
           pip install --quiet edge-tts httpx playwright > /dev/null 2>&1
           playwright install chromium --with-deps > /dev/null 2>&1
 
-      - name: Render 1080x1920 60fps Short v3
+      - name: Render 1080x1920 60fps Short v4
         env:
           CF_ACCOUNTS: ${{ secrets.CF_ACCOUNTS }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
@@ -48,4 +48,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete demo-short --yes || true
-          gh release create demo-short output/ai_short.mp4 --title "Demo AI Tech Short v3 (60fps Motion)" --notes "Rendered automatically via GitHub Actions v3 (60fps Web Animations + Cloudflare Aura-2 + FLUX.1 Schnell + Clean BGM)"
+          gh release create demo-short output/ai_short.mp4 --title "Demo AI Tech Short v4 (GSAP 60fps + Audio Mastering)" --notes "Rendered automatically via GitHub Actions v4 (GSAP Deterministic 60fps + Screen Studio Cursor + FFmpeg -14 LUFS Voice Mastering + Sidechain Ducking)"
