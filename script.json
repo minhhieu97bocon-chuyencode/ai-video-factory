@@ -10,7 +10,8 @@
       "github.com/tranhuykhang31032013-koocbiet/Kyn",
       "npmjs.com/package/kyn-engine",
       "pypi.org/project/kyn-vm"
-    ]
+    ],
+    "layout_preset": "editorial_magazine"
   },
   "audio": {
     "tts_model": "@cf/deepgram/aura-2-en",
