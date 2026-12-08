@@ -580,7 +580,7 @@ async def main() -> None:
 
             bg_bytes = await cf_pool.run_binary(
                 "@cf/black-forest-labs/flux-1-schnell",
-                {"prompt": s["bg_prompt"], "num_steps": 4},
+                {"prompt": s["bg_prompt"], "steps": 4},
             )
             bg_b64 = base64.b64encode(bg_bytes).decode("ascii") if bg_bytes else ""
 
