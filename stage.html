@@ -65,8 +65,15 @@
     background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
     transform: rotate(25deg); pointer-events: none;
   }
-  .layer-pill { display: inline-block; padding: 6px 14px; border-radius: 8px; background: rgba(255,255,255,0.08); color: #94A3B8; font-size: 20px; font-weight: 800; margin-bottom: 10px; }
-  .source-footer { font-size: 19px; color: #64748B; margin-top: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .layer-pill {
+    display: inline-block; padding: 6px 14px; border-radius: 8px;
+    background: rgba(255,255,255,0.08); color: #94A3B8;
+    font-size: 20px; font-weight: 800; margin-bottom: 10px;
+  }
+  .source-footer {
+    font-size: 19px; color: #64748B; margin-top: 10px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
   .tag { font-size: 26px; font-weight: 800; letter-spacing: 0.06em; color: var(--accent, #38BDF8); margin-bottom: 10px; }
   .title { font-size: 56px; font-weight: 900; line-height: 1.08; color: #FFFFFF; margin-bottom: 16px; }
   .stat-pill {
@@ -103,6 +110,12 @@
   .cursor-svg {
     position: absolute; width: 44px; height: 44px; z-index: 20; pointer-events: none;
     filter: drop-shadow(0 6px 12px rgba(0,0,0,0.7)); opacity: 0;
+  }
+
+  /* Alan Becker-inspired Stick-Bot Mascot */
+  .stick-bot {
+    position: absolute; right: 115px; top: 820px; width: 130px; height: 165px; z-index: 22;
+    pointer-events: none; filter: drop-shadow(0 8px 18px rgba(56,189,248,0.35));
   }
 
   /* Universal Shorts/Reels Safe-Zone Captions (y: 960..1240) */
@@ -151,6 +164,29 @@
     <path d="M4 2 L26 14 L15 17 L11 28 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round"/>
   </svg>
 
+  <svg class="stick-bot" id="stickBot" viewBox="0 0 120 150">
+    <g id="sbBody">
+      <g id="sbHead">
+        <circle cx="60" cy="30" r="20" fill="#0F172A" stroke="#F8FAFC" stroke-width="5"/>
+        <circle class="sb-eye" cx="53" cy="28" r="3.5" fill="#38BDF8"/>
+        <circle class="sb-eye" cx="67" cy="28" r="3.5" fill="#38BDF8"/>
+      </g>
+      <line x1="60" y1="50" x2="60" y2="96" stroke="#F8FAFC" stroke-width="5.5" stroke-linecap="round"/>
+      <g id="sbArmL" style="transform-origin: 60px 60px;">
+        <path d="M60 60 L34 78 L24 68" fill="none" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="sbArmR" style="transform-origin: 60px 60px;">
+        <path d="M60 60 L86 78 L98 66" fill="none" stroke="#F8FAFC" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g id="sbLegL" style="transform-origin: 60px 96px;">
+        <line x1="60" y1="96" x2="44" y2="136" stroke="#F8FAFC" stroke-width="5.5" stroke-linecap="round"/>
+      </g>
+      <g id="sbLegR" style="transform-origin: 60px 96px;">
+        <line x1="60" y1="96" x2="76" y2="136" stroke="#F8FAFC" stroke-width="5.5" stroke-linecap="round"/>
+      </g>
+    </g>
+  </svg>
+
   <div class="captions" id="capWrap"></div>
 </div>
 
@@ -169,6 +205,7 @@ function renderBeatDOM(b) {
   const accent = p.accent || '#38BDF8';
   document.documentElement.style.setProperty('--accent', accent);
   document.getElementById('topBadge').textContent = DATA.meta.badge || 'AI RADAR';
+  document.querySelectorAll('.sb-eye').forEach(el => el.setAttribute('fill', accent));
 
   const bg = document.getElementById('bgLayer');
   if (b.bg_b64) {
@@ -179,7 +216,7 @@ function renderBeatDOM(b) {
 
   let bodyHtml = '';
   if (b.visual.template === 'screen_studio_code') {
-    const lines = (p.code_lines || []).map((l, idx) =>
+    const lines = (p.code_lines || []).map(l =>
       `<div class="code-line ${l.startsWith('✓') ? 'ok' : ''}" data-anim="stagger">${esc(l)}</div>`
     ).join('');
     bodyHtml = `<div class="code-box">${lines}</div>`;
@@ -202,13 +239,14 @@ function renderBeatDOM(b) {
     <div class="beat-card" id="activeCard">
       <div class="specular" id="specSweep"></div>
       <div>
-        ${p.layer_label ? `<div class="layer-pill" data-anim="head">${esc(p.layer_label)}</div>` : ""}
+        ${p.layer_label ? `<div class="layer-pill" data-anim="head">${esc(p.layer_label)}</div>` : ''}
         <div class="tag" data-anim="head">${esc(p.tag)}</div>
         <div class="title" data-anim="head">${esc(p.title)}</div>
         <div class="stat-pill" data-anim="pill">${esc(p.stat)}</div>
       </div>
       ${bodyHtml}
-      ${(DATA.meta.sources && DATA.meta.sources.length && CURRENT_BEAT_IDX === DATA.beats.length - 1) ? `<div class="source-footer">Sources: ${esc(DATA.meta.sources.join(" • "))}</div>` : ""}
+      ${(DATA.meta.sources && DATA.meta.sources.length && CURRENT_BEAT_IDX === DATA.beats.length - 1)
+        ? `<div class="source-footer">Sources: ${esc(DATA.meta.sources.join(' • '))}</div>` : ''}
     </div>
   `;
 }
@@ -219,12 +257,13 @@ window.initStage = (stageData) => {
   MASTER = gsap.timeline({ paused: true });
 
   MASTER.to('#progFill', { width: '100%', duration: totalDur, ease: 'none' }, 0);
+  // Subtle idle breathing for Stick-Bot
+  MASTER.to('#sbBody', { y: -6, duration: 0.55, repeat: Math.ceil(totalDur / 0.55), yoyo: true, ease: 'sine.inOut' }, 0);
 
   DATA.beats.forEach((b, idx) => {
     const st = b.start_sec;
     const dur = Math.max(0.5, b.end_sec - b.start_sec);
 
-    // Trigger DOM swap deterministically via timeline callback
     MASTER.call(() => {
       if (CURRENT_BEAT_IDX !== idx) {
         CURRENT_BEAT_IDX = idx;
@@ -244,7 +283,6 @@ window.initStage = (stageData) => {
       }
     }, null, st);
 
-    // Camera zoom
     const cam = b.camera || {};
     MASTER.fromTo('#beatWrap',
       { scale: cam.zoom_from || 1.0, x: 0 },
@@ -252,7 +290,7 @@ window.initStage = (stageData) => {
       st
     );
 
-    // Screen Studio cursor on code template
+    // Stick-Bot personality animations per template
     if (b.visual.template === 'screen_studio_code') {
       MASTER.fromTo('#cursorSvg',
         { x: 180, y: 760, opacity: 0, scale: 1 },
@@ -261,9 +299,23 @@ window.initStage = (stageData) => {
       );
       MASTER.to('#cursorSvg', { scale: 0.78, duration: 0.08, yoyo: true, repeat: 1 }, st + 0.85);
       MASTER.to('#cursorSvg', { opacity: 0, duration: 0.2 }, st + dur - 0.3);
+      MASTER.to('#sbArmL', { rotation: -26, duration: 0.12, repeat: 8, yoyo: true }, st + 0.15);
+      MASTER.to('#sbArmR', { rotation: 26, duration: 0.12, repeat: 8, yoyo: true }, st + 0.2);
+    } else if (b.visual.template === 'kinetic_stat') {
+      // Shocked recoil on warning/alert beat
+      MASTER.fromTo('#stickBot', { x: 0, rotation: 0 }, { x: 24, rotation: 10, duration: 0.25, ease: 'back.out(2)' }, st + 0.1);
+      MASTER.to('#sbArmL', { rotation: 48, duration: 0.25 }, st + 0.1);
+      MASTER.to('#sbArmR', { rotation: -48, duration: 0.25 }, st + 0.1);
+    } else if (b.visual.template === 'bento_grid') {
+      // Point toward Camp 1 vs Camp 2
+      MASTER.to('#stickBot', { x: -380, rotation: 0, duration: 0.35, ease: 'power2.out' }, st + 0.1);
+      MASTER.to('#sbArmL', { rotation: 35, duration: 0.3, yoyo: true, repeat: 2 }, st + 0.45);
+      MASTER.to('#sbArmR', { rotation: -35, duration: 0.3, yoyo: true, repeat: 2 }, st + 0.65);
+    } else {
+      MASTER.to('#stickBot', { x: 0, rotation: 0, duration: 0.3 }, st);
+      MASTER.to('#sbArmR', { rotation: -28, duration: 0.25, yoyo: true, repeat: 3 }, st + 0.2);
     }
 
-    // Whip-pan directional motion blur out
     if (cam.transition_out === 'whip_pan_left' && idx < DATA.beats.length - 1) {
       const blurNode = document.getElementById('whipBlurNode');
       MASTER.to('#beatWrap', {
@@ -278,7 +330,6 @@ window.initStage = (stageData) => {
 window.seekToFrame = (f) => {
   if (!MASTER || !DATA) return;
   const t = f / 60.0;
-  // Find active beat to guarantee DOM exists on seek
   let targetIdx = DATA.beats.findIndex(b => t >= b.start_sec && t < b.end_sec);
   if (targetIdx === -1) targetIdx = DATA.beats.length - 1;
   if (CURRENT_BEAT_IDX !== targetIdx) {
@@ -288,7 +339,6 @@ window.seekToFrame = (f) => {
   }
   MASTER.seek(t, false);
 
-  // Render exact word_spring_pop caption for current time t
   const capWrap = document.getElementById('capWrap');
   const beat = DATA.beats[targetIdx];
   const chunks = beat.chunks || [];
