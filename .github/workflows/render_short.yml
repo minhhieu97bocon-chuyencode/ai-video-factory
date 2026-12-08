@@ -35,7 +35,7 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
           set -o pipefail
-          python -u render_short.py 2>&1 | grep -v "^  libav" | grep -v "^  configuration:" | tail -n 80
+          python -u render_short.py 2>&1 | grep -v "^  libav" | grep -v "^  configuration:" | grep -v "\[libx264" | tail -n 80
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
