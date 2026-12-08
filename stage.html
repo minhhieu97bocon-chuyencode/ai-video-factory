@@ -44,55 +44,59 @@
   .progress-fill {
     height: 100%; width: 0%; background: linear-gradient(90deg, #38BDF8, #A78BFA); border-radius: 99px;
   }
-  .top-meta { display: flex; align-items: center; justify-content: space-between; }
   .badge {
-    display: inline-flex; align-items: center; gap: 10px;
+    display: inline-flex; align-self: flex-start; align-items: center; gap: 10px;
     padding: 9px 20px; border-radius: 999px;
-    background: rgba(15,23,42,0.90); border: 2px solid var(--accent, #38BDF8);
+    background: #0F172A; border: 2px solid var(--accent, #38BDF8);
     color: var(--accent, #38BDF8); font-size: 22px; font-weight: 800; letter-spacing: 0.06em;
   }
 
-  /* Persistent Multi-Tab Dock */
+  /* Smooth Sliding Tab Dock */
   .tab-dock {
-    position: absolute; top: 300px; left: 65px; right: 100px; z-index: 12;
-    display: flex; gap: 10px; padding: 8px; border-radius: 20px;
-    background: rgba(15, 23, 42, 0.92); border: 1.5px solid rgba(51, 65, 85, 0.9);
-    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    position: absolute; top: 300px; left: 65px; right: 100px; z-index: 15;
+    display: flex; gap: 8px; padding: 8px; border-radius: 20px;
+    background: #0D1322; border: 1.5px solid #263248;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+  }
+  .tab-slider {
+    position: absolute; top: 8px; bottom: 8px; left: 8px;
+    border-radius: 14px; background: var(--accent, #38BDF8);
+    box-shadow: 0 0 22px var(--accent, #38BDF8)66;
+    z-index: 0; will-change: transform, width;
   }
   .tab-pill {
-    flex: 1; text-align: center; padding: 12px 10px; border-radius: 14px;
-    font-size: 20px; font-weight: 700; color: #64748B;
-    transition: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    position: relative; z-index: 1;
+    flex: 1; text-align: center; padding: 12px 8px; border-radius: 14px;
+    font-size: 20px; font-weight: 800; color: #64748B;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .tab-pill.active {
-    background: var(--accent, #38BDF8); color: #050811; font-weight: 800;
-    box-shadow: 0 0 22px var(--accent, #38BDF8)66;
-  }
-  .tab-pill.done {
-    color: #CBD5E1; background: rgba(255,255,255,0.06);
-  }
+  .tab-pill.active { color: #050811; }
+  .tab-pill.done { color: #CBD5E1; }
 
-  /* 3D Stacked Card Viewport */
+  /* Opaque Card Stack Viewport (zero text bleed-through) */
   .cards-viewport {
-    position: absolute; top: 386px; left: 65px; right: 100px; height: 575px; z-index: 6;
+    position: absolute; top: 386px; left: 65px; right: 100px; height: 575px; z-index: 8;
     transform-style: preserve-3d;
   }
   .card-slot {
     position: absolute; inset: 0;
     transform-style: preserve-3d; will-change: transform, opacity;
   }
+  .card-zoom {
+    width: 100%; height: 100%; will-change: transform;
+  }
   .beat-card {
     width: 100%; height: 100%;
-    background: linear-gradient(180deg, rgba(17,24,39,0.94), rgba(9,13,24,0.98));
-    border: 2px solid rgba(51,65,85,0.9); border-top: 7px solid var(--card-accent, #38BDF8);
+    background: linear-gradient(180deg, #131B2E 0%, #0A0F1D 100%);
+    border: 2px solid #2B3952; border-top: 7px solid var(--card-accent, #38BDF8);
     border-radius: 30px; padding: 34px 36px;
-    box-shadow: 0 28px 80px rgba(0,0,0,0.72);
+    box-shadow: 0 28px 80px rgba(0,0,0,0.78);
     display: flex; flex-direction: column; justify-content: space-between;
     position: relative; overflow: hidden;
   }
   .specular {
     position: absolute; top: -50%; left: -60%; width: 48%; height: 200%;
-    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.13), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
     transform: rotate(25deg); pointer-events: none;
   }
   .layer-pill {
@@ -127,7 +131,6 @@
   }
   .browser img { width: 100%; height: 255px; object-fit: cover; object-position: top; display: block; }
 
-  /* Animated Bar Chart for Kinetic Stat */
   .bar-group { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
   .bar-row { display: flex; flex-direction: column; gap: 6px; }
   .bar-lbl { display: flex; justify-content: space-between; font-size: 21px; font-weight: 700; color: #CBD5E1; }
@@ -136,7 +139,7 @@
 
   .bento-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 8px; }
   .bento-item {
-    background: rgba(15,23,42,0.92); border: 2px solid rgba(255,255,255,0.14);
+    background: #10182B; border: 2px solid rgba(255,255,255,0.14);
     border-radius: 22px; padding: 26px; font-size: 26px; font-weight: 800; line-height: 1.32;
   }
 
@@ -145,29 +148,49 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
 
+  /* Floating Mini Notification / Verification Toast Tab */
+  .mini-toast {
+    position: absolute; right: 88px; top: 890px; z-index: 26;
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 22px; border-radius: 18px; max-width: 680px;
+    background: #111A2E; border: 2px solid var(--toast-accent, #38BDF8);
+    box-shadow: 0 18px 42px rgba(0,0,0,0.85), 0 0 24px var(--toast-accent, #38BDF8)33;
+    opacity: 0; pointer-events: none; will-change: transform, opacity;
+  }
+  .toast-icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--toast-accent, #38BDF8); color: #050811;
+    font-size: 22px; font-weight: 900; flex-shrink: 0;
+  }
+  .toast-body { display: flex; flex-direction: column; gap: 2px; }
+  .toast-badge { font-size: 15px; font-weight: 800; letter-spacing: 0.08em; color: var(--toast-accent, #38BDF8); }
+  .toast-text { font-size: 22px; font-weight: 700; color: #F8FAFC; }
+
   .cursor-svg {
     position: absolute; width: 42px; height: 42px; z-index: 25; pointer-events: none;
     filter: drop-shadow(0 6px 12px rgba(0,0,0,0.75)); opacity: 0;
   }
 
-  /* Universal Shorts/Reels Safe-Zone Captions (y: 990..1240) */
+  /* Universal Shorts/Reels Safe-Zone Captions (y: 1020..1260) */
   .captions {
-    position: absolute; left: 65px; right: 120px; top: 1015px; z-index: 30;
+    position: absolute; left: 65px; right: 120px; top: 1035px; z-index: 30;
     display: flex; justify-content: center; align-items: center; min-height: 150px;
   }
   .cap-box {
     display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center;
-    padding: 16px 28px; border-radius: 24px;
-    background: rgba(5, 8, 17, 0.88); border: 2px solid rgba(255,255,255,0.14);
+    column-gap: 18px; row-gap: 6px;
+    padding: 16px 30px; border-radius: 24px;
+    background: rgba(5, 8, 17, 0.90); border: 2px solid rgba(255,255,255,0.14);
     box-shadow: 0 18px 45px rgba(0,0,0,0.72);
   }
   .cap-word {
     font-size: 48px; font-weight: 800; color: #CBD5E1; line-height: 1.2;
-    display: inline-block; margin: 0 9px;
+    display: inline-block; letter-spacing: 0.01em;
     text-shadow: 0 4px 12px rgba(0,0,0,0.85);
   }
   .cap-word.active {
-    transform: scale(1.12);
+    transform: scale(1.10);
     text-shadow: 0 0 24px currentColor, 0 4px 12px rgba(0,0,0,0.9);
   }
 </style>
@@ -180,13 +203,21 @@
 
   <div class="safe-top">
     <div class="progress-wrap"><div class="progress-fill" id="progFill"></div></div>
-    <div class="top-meta">
-      <div class="badge" id="topBadge">AI RADAR</div>
-    </div>
+    <div class="badge" id="topBadge">AI RADAR</div>
   </div>
 
-  <div class="tab-dock" id="tabDock"></div>
+  <div class="tab-dock" id="tabDock">
+    <div class="tab-slider" id="tabSlider"></div>
+  </div>
   <div class="cards-viewport" id="cardsViewport"></div>
+
+  <div class="mini-toast" id="miniToast">
+    <div class="toast-icon" id="toastIcon">✓</div>
+    <div class="toast-body">
+      <div class="toast-badge" id="toastBadge">VERIFIED</div>
+      <div class="toast-text" id="toastText"></div>
+    </div>
+  </div>
 
   <svg class="cursor-svg" id="cursorSvg" viewBox="0 0 32 32">
     <path d="M4 2 L26 14 L15 17 L11 28 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round"/>
@@ -206,14 +237,16 @@ function esc(s) {
 
 function buildAllCards() {
   const dock = document.getElementById('tabDock');
+  const slider = document.getElementById('tabSlider');
   const vp = document.getElementById('cardsViewport');
   dock.innerHTML = '';
+  dock.appendChild(slider);
   vp.innerHTML = '';
 
   DATA.beats.forEach((b, idx) => {
     const p = b.visual.payload || {};
     const accent = p.accent || '#38BDF8';
-    const shortLabel = (p.tag || `Step ${idx + 1}`).split('•')[0].trim().slice(0, 16);
+    const shortLabel = (p.tag || `Step ${idx + 1}`).split('•')[0].trim().slice(0, 15);
 
     const pill = document.createElement('div');
     pill.className = 'tab-pill';
@@ -263,20 +296,22 @@ function buildAllCards() {
     slot.id = `card_${idx}`;
     slot.style.zIndex = String(10 + idx);
     slot.innerHTML = `
-      <div class="beat-card" style="--card-accent:${accent};">
-        <div class="specular" id="spec_${idx}"></div>
-        <div>
-          ${p.layer_label ? `<div class="layer-pill">${esc(p.layer_label)}</div>` : ''}
-          <div class="tag">${esc(p.tag)}</div>
-          <div class="title">${esc(p.title)}</div>
-          <div class="stat-pill">${esc(p.stat)}</div>
+      <div class="card-zoom" id="zoom_${idx}">
+        <div class="beat-card" style="--card-accent:${accent};">
+          <div class="specular" id="spec_${idx}"></div>
+          <div>
+            ${p.layer_label ? `<div class="layer-pill">${esc(p.layer_label)}</div>` : ''}
+            <div class="tag">${esc(p.tag)}</div>
+            <div class="title">${esc(p.title)}</div>
+            <div class="stat-pill">${esc(p.stat)}</div>
+          </div>
+          ${bodyHtml}
+          ${(DATA.meta.sources && DATA.meta.sources.length && idx === DATA.beats.length - 1)
+            ? `<div class="source-footer">Sources: ${esc(DATA.meta.sources.join(' • '))}</div>` : ''}
         </div>
-        ${bodyHtml}
-        ${(DATA.meta.sources && DATA.meta.sources.length && idx === DATA.beats.length - 1)
-          ? `<div class="source-footer">Sources: ${esc(DATA.meta.sources.join(' • '))}</div>` : ''}
       </div>`;
     vp.appendChild(slot);
-    gsap.set(slot, { y: idx === 0 ? 0 : 720, opacity: idx === 0 ? 1 : 0, scale: idx === 0 ? 1 : 0.92, rotateX: idx === 0 ? 0 : -12 });
+    gsap.set(slot, { x: idx === 0 ? 0 : 1120, y: 0, opacity: idx === 0 ? 1 : 0, scale: 1 });
   });
 }
 
@@ -296,11 +331,25 @@ function updateTabChrome(idx) {
   });
 }
 
+function showToastContent(callout) {
+  if (!callout) return;
+  document.getElementById('miniToast').style.setProperty('--toast-accent', callout.color || '#38BDF8');
+  document.getElementById('toastIcon').textContent = callout.icon || '✓';
+  document.getElementById('toastBadge').textContent = callout.badge || 'VERIFIED';
+  document.getElementById('toastText').textContent = callout.text || '';
+}
+
 window.initStage = (stageData) => {
   DATA = stageData;
   const totalDur = DATA.total_dur_sec;
   buildAllCards();
   updateTabChrome(0);
+
+  // Measure tab pills for smooth GSAP slider travel
+  const firstTab = document.getElementById('tab_0');
+  if (firstTab) {
+    gsap.set('#tabSlider', { x: firstTab.offsetLeft - 8, width: firstTab.offsetWidth });
+  }
 
   MASTER = gsap.timeline({ paused: true });
   MASTER.to('#progFill', { width: '100%', duration: totalDur, ease: 'none' }, 0);
@@ -310,31 +359,43 @@ window.initStage = (stageData) => {
     const dur = Math.max(0.5, b.end_sec - b.start_sec);
 
     if (idx > 0) {
-      // Previous tab card recedes upward into 3D stack, new tab card flies smoothly into place
-      MASTER.to(`#card_${idx - 1}`, {
-        y: -48, scale: 0.91, opacity: 0.28, rotateX: 6, duration: 0.42, ease: 'power3.inOut'
-      }, st);
-      if (idx > 1) {
-        MASTER.to(`#card_${idx - 2}`, { opacity: 0, duration: 0.25 }, st);
+      const targetTab = document.getElementById(`tab_${idx}`);
+      if (targetTab) {
+        MASTER.to('#tabSlider', {
+          x: targetTab.offsetLeft - 8,
+          width: targetTab.offsetWidth,
+          duration: 0.44,
+          ease: 'power3.inOut'
+        }, st);
       }
+
+      // Smooth horizontal + depth card transition (opaque cards, zero overlap bleed)
+      MASTER.to(`#card_${idx - 1}`, {
+        x: -1080, scale: 0.94, opacity: 0, duration: 0.46, ease: 'power3.inOut'
+      }, st);
       MASTER.fromTo(`#card_${idx}`,
-        { y: 680, scale: 0.94, opacity: 0, rotateX: -10 },
-        { y: 0, scale: 1, opacity: 1, rotateX: 0, duration: 0.48, ease: 'back.out(1.25)' },
+        { x: 1080, scale: 0.94, opacity: 0 },
+        { x: 0, scale: 1, opacity: 1, duration: 0.46, ease: 'power3.out' },
         st
       );
     }
 
-    // Stagger inner elements & specular sweep
     MASTER.fromTo(`[data-stagger="${idx}"]`,
-      { y: 20, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.34, stagger: 0.16, ease: 'power3.out' },
-      st + 0.14
+      { y: 18, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.34, stagger: 0.14, ease: 'power3.out' },
+      st + 0.16
     );
     MASTER.fromTo(`#spec_${idx}`,
       { x: '-100%' },
       { x: '360%', duration: 0.95, ease: 'power2.inOut' },
       st + 0.25
     );
+
+    // Inner zoom isolated on #zoom_idx so #card_idx transition never glitches
+    const cam = b.camera || {};
+    MASTER.to(`#zoom_${idx}`, {
+      scale: cam.zoom_to || 1.03, duration: Math.max(0.4, dur - 0.5), ease: 'sine.inOut'
+    }, st + 0.48);
 
     if (b.visual.template === 'kinetic_stat') {
       MASTER.to(`#barA_${idx}`, { width: '88%', duration: 0.75, ease: 'power3.out' }, st + 0.35);
@@ -351,11 +412,21 @@ window.initStage = (stageData) => {
       MASTER.to('#cursorSvg', { opacity: 0, duration: 0.2 }, st + dur - 0.25);
     }
 
-    // Subtle continuous alive motion inside active card
-    const cam = b.camera || {};
-    MASTER.to(`#card_${idx}`, {
-      scale: cam.zoom_to || 1.03, duration: Math.max(0.3, dur - 0.45), ease: 'sine.inOut'
-    }, st + 0.45);
+    // Floating mini notification / verification toast tab mid-beat
+    if (b.callout) {
+      const cAt = st + Math.max(0.6, dur * (b.callout.at_pct || 0.45));
+      const cOut = Math.min(st + dur - 0.25, cAt + 2.4);
+      MASTER.call(() => showToastContent(b.callout), null, cAt - 0.02);
+      MASTER.fromTo('#miniToast',
+        { x: 160, y: 24, scale: 0.88, opacity: 0 },
+        { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.38, ease: 'back.out(1.5)' },
+        cAt
+      );
+      MASTER.to('#miniToast',
+        { x: 120, opacity: 0, duration: 0.24, ease: 'power2.in' },
+        cOut
+      );
+    }
   });
 };
 
@@ -370,16 +441,19 @@ window.seekToFrame = (f) => {
     ACTIVE_IDX = targetIdx;
     updateTabChrome(targetIdx);
   }
+  const activeBeat = DATA.beats[targetIdx];
+  if (activeBeat.callout) {
+    showToastContent(activeBeat.callout);
+  }
 
   const capWrap = document.getElementById('capWrap');
-  const beat = DATA.beats[targetIdx];
-  const chunks = beat.chunks || [];
+  const chunks = activeBeat.chunks || [];
   const active = chunks.find(c => t >= c.start && t <= c.end);
   if (!active) {
     capWrap.innerHTML = '';
     return;
   }
-  const hi = (beat.caption && beat.caption.highlight_color) || '#FFE600';
+  const hi = (activeBeat.caption && activeBeat.caption.highlight_color) || '#FFE600';
   let html = '<div class="cap-box">';
   for (const w of active.words) {
     const isAct = t >= w.s && t <= w.e + 0.07;
