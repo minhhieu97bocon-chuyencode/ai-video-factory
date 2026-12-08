@@ -76,6 +76,13 @@
         "style": "word_spring_pop",
         "highlight_color": "#FFE600",
         "safe_y_px": 1060
+      },
+      "callout": {
+        "badge": "VERIFIED GITHUB REPO",
+        "text": "Apache 2.0 • 100% Open-Source Rust",
+        "icon": "✓",
+        "at_pct": 0.42,
+        "color": "#38BDF8"
       }
     },
     {
@@ -130,6 +137,13 @@
         "style": "word_spring_pop",
         "highlight_color": "#00FF88",
         "safe_y_px": 1060
+      },
+      "callout": {
+        "badge": "SSD SAFETY CHECK",
+        "text": "Read-only streaming • Zero flash wear",
+        "icon": "⚡",
+        "at_pct": 0.48,
+        "color": "#A78BFA"
       }
     },
     {
@@ -188,6 +202,13 @@
         "style": "word_spring_pop",
         "highlight_color": "#FFE600",
         "safe_y_px": 1060
+      },
+      "callout": {
+        "badge": "BENCHMARK SOURCE",
+        "text": "WindowsForum Dec 8 • Q2_0 66GB file",
+        "icon": "!",
+        "at_pct": 0.45,
+        "color": "#F43F5E"
       }
     },
     {
@@ -240,6 +261,13 @@
         "style": "word_spring_pop",
         "highlight_color": "#00FF88",
         "safe_y_px": 1060
+      },
+      "callout": {
+        "badge": "POLL ACTIVE",
+        "text": "Drop 1 or 2 in comments below",
+        "icon": "#",
+        "at_pct": 0.4,
+        "color": "#34D399"
       }
     }
   ]
