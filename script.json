@@ -1,30 +1,48 @@
 {
   "badge": "AI RADAR • DEC 2026",
-  "hook": "Three open-source AI agent tools developers are starring right now.",
+  "hook": "Three open-source AI agents are taking over developer workflows right now — here is what they actually do.",
   "segments": [
     {
-      "tag": "#1 • AUTOMATION",
+      "tag": "#1 • AUTONOMOUS WORKFLOWS",
       "title": "AutoGPT",
       "stat": "188.3K Stars",
+      "repo_url": "https://github.com/Significant-Gravitas/AutoGPT",
       "accent": "#38BDF8",
-      "narration": "Number one, AutoGPT with over 188 thousand stars for multi-platform AI task automation."
+      "bullets": [
+        "Visual drag-and-drop agent builder",
+        "Continuous multi-step web & API triggers",
+        "Self-hostable open-source platform"
+      ],
+      "narration": "First up, AutoGPT with over 188 thousand stars. It lets you chain web triggers, APIs, and LLM steps inside a visual workflow builder that runs continuously."
     },
     {
       "tag": "#2 • TERMINAL CODING",
       "title": "Claude Code",
-      "stat": "158.4K Stars (+866/mo)",
+      "stat": "158.4K Stars",
+      "repo_url": "https://github.com/anthropics/claude-code",
       "accent": "#A78BFA",
-      "narration": "Number two, Claude Code at 158 thousand stars, built for deep codebase understanding right inside your terminal."
+      "bullets": [
+        "Maps entire multi-file codebases fast",
+        "Edits files, runs tests, commits via CLI",
+        "Zero IDE lock-in, works in any shell"
+      ],
+      "narration": "Second, Claude Code at 158 thousand stars. It lives straight inside your terminal, reads your entire repo, runs test suites, and ships multi-file pull requests."
     },
     {
-      "tag": "#3 • CLI AGENT",
+      "tag": "#3 • LIGHTWEIGHT CLI AGENT",
       "title": "OpenAI Codex CLI",
-      "stat": "137.5K Stars (+706/mo)",
+      "stat": "137.5K Stars",
+      "repo_url": "https://github.com/openai/codex",
       "accent": "#34D399",
-      "narration": "Number three, OpenAI Codex CLI with 137 thousand stars for fast local code edits and shell workflows."
+      "bullets": [
+        "Sandboxed local execution by default",
+        "Fast diff previews & shell automation",
+        "Open-source Rust & TypeScript core"
+      ],
+      "narration": "Third, OpenAI Codex CLI with 137 thousand stars. Built for fast local code edits and sandboxed shell commands with clear diff previews before anything runs."
     }
   ],
-  "cta_title": "Follow for Daily AI Tools",
-  "cta_sub": "Links & stack breakdown in description",
-  "cta": "Follow for daily open-source AI breakdowns, and check the description for links."
+  "cta_title": "Daily Open-Source AI Radar",
+  "cta_sub": "Verified GitHub Repos • Links Below",
+  "cta": "Subscribe for daily verified AI tool breakdowns, and check the pinned comment for all three GitHub links."
 }
