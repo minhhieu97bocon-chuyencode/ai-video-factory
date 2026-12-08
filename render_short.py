@@ -195,11 +195,11 @@ async def _fetch_clean_bgm(out_bgm: Path, target_dur: float) -> bool:
                     if url and any(k in lic for k in ("cc0", "public domain", "cc-by-4.0", "cc by 4.0", "cc-by-3.0")):
                         aud = await client.get(url)
                         if aud.status_code == 200 and len(aud.content) > 20000:
-                            raw_bgm = out_bgm.with_suffix(".raw")
+                            raw_bgm = out_bgm.with_suffix(".download")
                             raw_bgm.write_bytes(aud.content)
                             subprocess.run(
                                 [
-                                    "ffmpeg", "-y", "-stream_loop", "-1", "-i", str(raw_bgm),
+                                    "ffmpeg", "-loglevel", "error", "-nostats", "-y", "-stream_loop", "-1", "-i", str(raw_bgm),
                                     "-t", f"{target_dur:.2f}",
                                     "-af", f"afade=t=in:st=0:d=1.0,afade=t=out:st={max(0.5, target_dur-1.2):.2f}:d=1.2,volume=0.08",
                                     "-c:a", "aac", "-b:a", "128k", str(out_bgm),
@@ -214,7 +214,7 @@ async def _fetch_clean_bgm(out_bgm: Path, target_dur: float) -> bool:
     try:
         subprocess.run(
             [
-                "ffmpeg", "-y", "-f", "lavfi",
+                "ffmpeg", "-loglevel", "error", "-nostats", "-y", "-f", "lavfi",
                 "-i", f"sine=frequency=110:duration={target_dur:.2f}",
                 "-f", "lavfi", "-i", f"sine=frequency=164.81:duration={target_dur:.2f}",
                 "-f", "lavfi", "-i", f"sine=frequency=220:duration={target_dur:.2f}",
@@ -489,7 +489,7 @@ async def _render_motion_slide(
 
     proc = subprocess.Popen(
         [
-            "ffmpeg", "-y",
+            "ffmpeg", "-loglevel", "error", "-nostats", "-y",
             "-f", "image2pipe", "-vcodec", "mjpeg", "-framerate", str(FPS), "-i", "-",
             "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p",
             str(out_mp4),
@@ -615,7 +615,7 @@ async def main() -> None:
     voice_m4a = tmp_dir / "voice_norm.m4a"
     subprocess.run(
         [
-            "ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(aud_list),
+            "ffmpeg", "-loglevel", "error", "-nostats", "-y", "-f", "concat", "-safe", "0", "-i", str(aud_list),
             "-af", "loudnorm=I=-15:TP=-1.5:LRA=11",
             "-c:a", "aac", "-b:a", "192k", str(voice_m4a),
         ],
@@ -628,7 +628,7 @@ async def main() -> None:
     if has_bgm:
         subprocess.run(
             [
-                "ffmpeg", "-y", "-i", str(voice_m4a), "-i", str(bgm_m4a),
+                "ffmpeg", "-loglevel", "error", "-nostats", "-y", "-i", str(voice_m4a), "-i", str(bgm_m4a),
                 "-filter_complex", "[0:a][1:a]amix=inputs=2:duration=first:dropout_transition=2[aout]",
                 "-map", "[aout]", "-c:a", "aac", "-b:a", "192k", str(final_audio),
             ],
@@ -648,7 +648,7 @@ async def main() -> None:
     for i in range(1, len(slide_clips)):
         off = max(0.1, acc_dur - xfade_dur)
         out_lbl = f"[v{i}]"
-        fc_parts.append(f"{cur_label}[{i}:v]xfade=transition=smoothleft:duration={xfade_dur}:offset={off:.3f}{out_lbl}")
+        fc_parts.append(f"{cur_label}settb=AVTB[a{i}];[{i}:v]settb=AVTB[b{i}];[a{i}][b{i}]xfade=transition=smoothleft:duration={xfade_dur}:offset={off:.3f}{out_lbl}")
         cur_label = out_lbl
         acc_dur = off + slide_durs[i]
 
@@ -658,7 +658,7 @@ async def main() -> None:
     final_mp4 = out_dir / "ai_short.mp4"
     subprocess.run(
         [
-            "ffmpeg", "-y", *inputs,
+            "ffmpeg", "-loglevel", "error", "-nostats", "-y", *inputs,
             "-filter_complex", filter_complex,
             "-map", "[vout]", "-map", f"{len(slide_clips)}:a",
             "-c:v", "libx264", "-preset", "fast", "-crf", "18",
