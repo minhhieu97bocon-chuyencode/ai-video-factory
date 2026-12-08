@@ -35,7 +35,7 @@ jobs:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
         run: |
           python -u render_short.py > render.log 2>&1 || (tail -n 50 render.log; exit 1)
-          tail -n 30 render.log
+          grep -E "^(Loaded|TTS:|BGM:|RENDERED)" render.log || tail -n 15 render.log
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
