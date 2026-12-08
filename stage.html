@@ -65,6 +65,8 @@
     background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
     transform: rotate(25deg); pointer-events: none;
   }
+  .layer-pill { display: inline-block; padding: 6px 14px; border-radius: 8px; background: rgba(255,255,255,0.08); color: #94A3B8; font-size: 20px; font-weight: 800; margin-bottom: 10px; }
+  .source-footer { font-size: 19px; color: #64748B; margin-top: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tag { font-size: 26px; font-weight: 800; letter-spacing: 0.06em; color: var(--accent, #38BDF8); margin-bottom: 10px; }
   .title { font-size: 56px; font-weight: 900; line-height: 1.08; color: #FFFFFF; margin-bottom: 16px; }
   .stat-pill {
@@ -200,11 +202,13 @@ function renderBeatDOM(b) {
     <div class="beat-card" id="activeCard">
       <div class="specular" id="specSweep"></div>
       <div>
+        ${p.layer_label ? `<div class="layer-pill" data-anim="head">${esc(p.layer_label)}</div>` : ""}
         <div class="tag" data-anim="head">${esc(p.tag)}</div>
         <div class="title" data-anim="head">${esc(p.title)}</div>
         <div class="stat-pill" data-anim="pill">${esc(p.stat)}</div>
       </div>
       ${bodyHtml}
+      ${(DATA.meta.sources && DATA.meta.sources.length && CURRENT_BEAT_IDX === DATA.beats.length - 1) ? `<div class="source-footer">Sources: ${esc(DATA.meta.sources.join(" • "))}</div>` : ""}
     </div>
   `;
 }
