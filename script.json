@@ -5,7 +5,11 @@
     "fps": 60,
     "resolution": "1080x1920",
     "hook_type": "mid_action",
-    "loop_match_cut": true
+    "loop_match_cut": true,
+    "sources": [
+      "github.com/anthropics/claude-code",
+      "docs.anthropic.com"
+    ]
   },
   "audio": {
     "tts_model": "@cf/deepgram/aura-2-en",
