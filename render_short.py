@@ -564,6 +564,7 @@ async def main() -> None:
     async with async_playwright() as p:
         browser = await p.chromium.launch()
         page = await browser.new_page()
+        shot_page = await browser.new_page()
 
         for idx, s in enumerate(slides):
             aud_path = tmp_dir / f"seg_{idx}.mp3"
@@ -574,7 +575,7 @@ async def main() -> None:
             repo_url = s.get("repo_url", "")
             if repo_url:
                 shot_png = tmp_dir / f"shot_{idx}.png"
-                if await _capture_repo_screenshot(page, repo_url, shot_png):
+                if await _capture_repo_screenshot(shot_page, repo_url, shot_png):
                     shot_b64 = base64.b64encode(shot_png.read_bytes()).decode("ascii")
 
             bg_bytes = await cf_pool.run_binary(
