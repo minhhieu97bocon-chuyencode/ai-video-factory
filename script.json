@@ -1,14 +1,15 @@
 {
   "meta": {
-    "title": "One Terminal Command Rewrote 40 Files (Claude Code Honest Review) #Shorts",
+    "title": "Run a 180B AI Model Off Your SSD? (Magnitude Honest Breakdown) #Shorts",
     "badge": "AI RADAR • DEC 2026",
     "fps": 60,
     "resolution": "1080x1920",
-    "hook_type": "mid_action",
+    "hook_type": "bold_claim",
     "loop_match_cut": true,
     "sources": [
-      "github.com/anthropics/claude-code",
-      "docs.anthropic.com"
+      "github.com/magnitudedev/magnitude",
+      "windowsforum.com (Dec 8, 2026)",
+      "freakyjolly.com"
     ]
   },
   "audio": {
@@ -22,7 +23,7 @@
     {
       "id": "beat_hook",
       "voice": {
-        "text": "One terminal command just rewrote forty files while I watched.",
+        "text": "This open-source engine runs a 180-billion parameter AI straight off your SSD.",
         "speed": 1.04,
         "pause_after_ms": 220
       },
@@ -31,21 +32,22 @@
         "animation_style": "typewriter_cursor",
         "motion_blur": true,
         "payload": {
-          "tag": "LIVE TERMINAL RUN",
-          "title": "40 Files Edited Automatically",
-          "stat": "Zero IDE • Pure CLI",
+          "layer_label": "GITHUB TRENDING • +1.4K STARS TODAY",
+          "tag": "LOCAL AI BREAKTHROUGH",
+          "title": "Run Giant Models Without Giant VRAM",
+          "stat": "12,814 Stars • Apache 2.0",
           "accent": "#38BDF8",
           "code_lines": [
-            "$ claude \"refactor auth middleware + add unit tests\"",
-            "→ Mapping 142 files across /src and /tests...",
-            "✓ Updated 40 files | 28/28 tests passing"
+            "$ curl -fsSL https://magnitude.dev/install.sh | sh",
+            "→ Profiling GPU VRAM + System RAM + NVMe SSD...",
+            "✓ Streaming Qwen 180B MoE @ 41 tok/s (2-bit)"
           ],
-          "bg_prompt": "dark obsidian minimal futuristic terminal matrix glow blue abstract 4k"
+          "bg_prompt": "futuristic dark cyan glowing NVMe microchip and server data stream minimal 4k"
         }
       },
       "camera": {
         "zoom_from": 1.0,
-        "zoom_to": 1.18,
+        "zoom_to": 1.15,
         "focus_xy": [
           0.5,
           0.45
@@ -61,7 +63,7 @@
         },
         {
           "cue": "mech_key",
-          "offset_ms": 350,
+          "offset_ms": 340,
           "gain_db": -16
         },
         {
@@ -77,28 +79,29 @@
       }
     },
     {
-      "id": "beat_what",
+      "id": "beat_how",
       "voice": {
-        "text": "This is Claude Code, an open-source agent living inside your shell. Think of it like a senior engineer with direct keys to your repo.",
+        "text": "Think of a sparse AI model like a giant hospital: only five percent of doctors work per word. Magnitude splits layers across GPU, RAM, and NVMe.",
         "speed": 1.0,
-        "pause_after_ms": 320
+        "pause_after_ms": 300
       },
       "visual": {
         "template": "ui_card_morph",
         "animation_style": "specular_sweep",
         "motion_blur": true,
         "payload": {
-          "tag": "GITHUB • ANTHROPICS",
-          "title": "Claude Code",
-          "stat": "158,400+ GitHub Stars",
+          "layer_label": "HOW IT ACTUALLY WORKS",
+          "tag": "GITHUB • MAGNITUDEDEV",
+          "title": "Magnitude (Rust Engine)",
+          "stat": "GPU + RAM + NVMe Tiering",
           "accent": "#A78BFA",
           "bullets": [
-            "Reads your entire multi-file codebase",
-            "Runs terminal tests & fixes failures",
-            "Works in any shell with zero IDE lock-in"
+            "Prefetches MoE experts before GPU needs them",
+            "Read-only SSD streaming causes zero flash wear",
+            "1-click connect to Claude Code, Codex & Cline"
           ],
-          "repo_url": "https://github.com/anthropics/claude-code",
-          "bg_prompt": "sleek dark purple glowing neural server architecture abstract 4k"
+          "repo_url": "https://github.com/magnitudedev/magnitude",
+          "bg_prompt": "sleek dark violet 3D memory tiers hardware visualization abstract 4k"
         }
       },
       "camera": {
@@ -114,7 +117,7 @@
       "sfx": [
         {
           "cue": "ui_click",
-          "offset_ms": 200,
+          "offset_ms": 180,
           "gain_db": -14
         },
         {
@@ -130,27 +133,28 @@
       }
     },
     {
-      "id": "beat_critique",
+      "id": "beat_catch",
       "voice": {
-        "text": "Here's the catch though: it burns through API tokens fast, and one careless prompt can wreck uncommitted files.",
+        "text": "Here's the catch though: those forty-one token-per-second claims rely on tiny two-bit quants, and a slower PCIe three SSD cuts speed in half.",
         "speed": 0.97,
-        "pause_after_ms": 420
+        "pause_after_ms": 400
       },
       "visual": {
         "template": "kinetic_stat",
         "animation_style": "spring_pop",
         "motion_blur": true,
         "payload": {
-          "tag": "REALITY CHECK",
-          "title": "Watch Your Quota & Git",
-          "stat": "High Token Burn Risk",
+          "layer_label": "REALITY CHECK",
+          "tag": "HARDWARE & QUANT LIMITS",
+          "title": "Not Magic — Check Your Specs",
+          "stat": "64GB+ RAM & PCIe 4.0 Recommended",
           "accent": "#F43F5E",
           "bullets": [
-            "Multi-file loops consume context quickly",
-            "Always run on a clean git branch first",
-            "Never trust any agent blindly"
+            "Big MoE demos use aggressive 2-bit quants",
+            "PCIe 3.0 NVMe roughly halves decode speed",
+            "249B DeepSeek file still needs 128GB RAM"
           ],
-          "bg_prompt": "dark red amber warning cyber telemetry dashboard minimal abstract 4k"
+          "bg_prompt": "dark crimson amber warning hardware telemetry minimal abstract 4k"
         }
       },
       "camera": {
@@ -158,7 +162,7 @@
         "zoom_to": 1.12,
         "focus_xy": [
           0.5,
-          0.4
+          0.42
         ],
         "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
         "transition_out": "whip_pan_left"
@@ -189,24 +193,25 @@
     {
       "id": "beat_debate",
       "voice": {
-        "text": "So pick your camp: are you shipping from the terminal now, or sticking to your classic IDE? Drop one or two below.",
+        "text": "So pick your camp: run giant local AI off your SSD, or stick to fast cloud APIs? Drop one or two below.",
         "speed": 1.02,
-        "pause_after_ms": 250
+        "pause_after_ms": 240
       },
       "visual": {
         "template": "bento_grid",
         "animation_style": "spring_pop",
         "motion_blur": false,
         "payload": {
-          "tag": "PICK YOUR CAMP",
-          "title": "Terminal Agent vs Classic IDE",
+          "layer_label": "PICK YOUR CAMP",
+          "tag": "LOCAL VS CLOUD",
+          "title": "SSD Local AI vs Cloud APIs",
           "stat": "Comment 1 or 2",
           "accent": "#34D399",
           "bullets": [
-            "1: Terminal AI Agent (Max speed)",
-            "2: Classic IDE (Full manual control)"
+            "1: Local SSD AI (Zero token bills)",
+            "2: Cloud APIs (Max speed, zero disk bloat)"
           ],
-          "bg_prompt": "dark emerald teal minimal geometric grid glow 4k"
+          "bg_prompt": "dark emerald neon split decision grid minimal 4k"
         }
       },
       "camera": {
