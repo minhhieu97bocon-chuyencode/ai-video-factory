@@ -33,7 +33,9 @@ jobs:
         env:
           CF_ACCOUNTS: ${{ secrets.CF_ACCOUNTS }}
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-        run: python render_short.py
+        run: |
+          set -o pipefail
+          python -u render_short.py 2>&1 | grep -v "^  libav" | grep -v "^  configuration:" | tail -n 80
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
