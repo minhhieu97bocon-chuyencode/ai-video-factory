@@ -193,6 +193,15 @@
     transform: scale(1.10);
     text-shadow: 0 0 24px currentColor, 0 4px 12px rgba(0,0,0,0.9);
   }
+
+  /* Anatomical FK Corner Stick-Figure Mascot (Easter Egg, unobtrusive bottom-left) */
+  .corner-mascot-box {
+    position: absolute; left: 46px; bottom: 88px; width: 136px; height: 170px; z-index: 22;
+    overflow: hidden; pointer-events: none;
+    border-radius: 20px;
+  }
+  .corner-mascot-svg { width: 100%; height: 100%; overflow: visible; }
+
 </style>
 </head>
 <body>
@@ -222,6 +231,60 @@
   <svg class="cursor-svg" id="cursorSvg" viewBox="0 0 32 32">
     <path d="M4 2 L26 14 L15 17 L11 28 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round"/>
   </svg>
+
+  
+  <div class="corner-mascot-box" id="cornerMascotBox">
+    <svg class="corner-mascot-svg" id="cornerMascot" viewBox="0 0 120 155">
+      <!-- Ground shadow -->
+      <ellipse id="cmShadow" cx="60" cy="144" rx="22" ry="4" fill="rgba(56,189,248,0.22)" />
+      <!-- Juggling tiny ksnap cube prop -->
+      <rect id="cmProp" x="82" y="64" width="14" height="14" rx="3" fill="#38BDF8" opacity="0" />
+      <g id="cmRig" style="transform-origin: 60px 104px;">
+        <!-- Pelvis & Legs (hierarchical FK: thigh -> shin -> foot) -->
+        <g id="cmLegL" style="transform-origin: 55px 98px;">
+          <line x1="55" y1="98" x2="49" y2="120" stroke="#E2E8F0" stroke-width="5" stroke-linecap="round"/>
+          <g id="cmShinL" style="transform-origin: 49px 120px;">
+            <line x1="49" y1="120" x2="46" y2="140" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="46" y1="140" x2="39" y2="141" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+          </g>
+        </g>
+        <g id="cmLegR" style="transform-origin: 65px 98px;">
+          <line x1="65" y1="98" x2="71" y2="120" stroke="#E2E8F0" stroke-width="5" stroke-linecap="round"/>
+          <g id="cmShinR" style="transform-origin: 71px 120px;">
+            <line x1="71" y1="120" x2="74" y2="140" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round"/>
+            <line x1="74" y1="140" x2="82" y2="141" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
+          </g>
+        </g>
+        <!-- Torso & Neck -->
+        <g id="cmTorso" style="transform-origin: 60px 98px;">
+          <line x1="60" y1="98" x2="60" y2="62" stroke="#E2E8F0" stroke-width="5.5" stroke-linecap="round"/>
+          <line x1="60" y1="62" x2="60" y2="55" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/>
+          <!-- Head + Eyes -->
+          <g id="cmHead" style="transform-origin: 60px 55px;">
+            <circle cx="60" cy="40" r="14" fill="#0F172A" stroke="#E2E8F0" stroke-width="4.5"/>
+            <circle class="cm-eye" cx="55.5" cy="39" r="2.2" fill="#38BDF8"/>
+            <circle class="cm-eye" cx="64.5" cy="39" r="2.2" fill="#38BDF8"/>
+          </g>
+          <!-- Left Arm (shoulder -> elbow -> hand) -->
+          <g id="cmArmL" style="transform-origin: 58px 66px;">
+            <line x1="58" y1="66" x2="43" y2="80" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round"/>
+            <g id="cmForeL" style="transform-origin: 43px 80px;">
+              <line x1="43" y1="80" x2="36" y2="95" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="36" cy="95" r="3.2" fill="#38BDF8"/>
+            </g>
+          </g>
+          <!-- Right Arm (shoulder -> elbow -> hand) -->
+          <g id="cmArmR" style="transform-origin: 62px 66px;">
+            <line x1="62" y1="66" x2="77" y2="80" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round"/>
+            <g id="cmForeR" style="transform-origin: 77px 80px;">
+              <line x1="77" y1="80" x2="84" y2="95" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="84" cy="95" r="3.2" fill="#38BDF8"/>
+            </g>
+          </g>
+        </g>
+      </g>
+    </svg>
+  </div>
 
   <div class="captions" id="capWrap"></div>
 </div>
@@ -353,6 +416,36 @@ window.initStage = (stageData) => {
 
   MASTER = gsap.timeline({ paused: true });
   MASTER.to('#progFill', { width: '100%', duration: totalDur, ease: 'none' }, 0);
+
+  // Subtle, anatomically-constrained FK animations for corner mascot
+  MASTER.to('#cmRig', { y: -3, duration: 0.65, repeat: Math.ceil(totalDur / 0.65), yoyo: true, ease: 'sine.inOut' }, 0);
+  // Beat 0: curious head scratch
+  MASTER.to('#cmArmR', { rotation: -24, duration: 0.35, ease: 'power2.out' }, 0.4);
+  MASTER.to('#cmForeR', { rotation: -32, duration: 0.35, ease: 'power2.out' }, 0.4);
+  MASTER.to('#cmHead', { rotation: 8, duration: 0.4, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 0.8);
+  // Beat 1: playful mini cube bounce in corner
+  if (DATA.beats[1]) {
+    const b1 = DATA.beats[1].start_sec;
+    MASTER.to('#cmArmR', { rotation: -12, duration: 0.3 }, b1);
+    MASTER.to('#cmForeR', { rotation: -18, duration: 0.3 }, b1);
+    MASTER.to('#cmProp', { opacity: 1, duration: 0.2 }, b1 + 0.3);
+    MASTER.to('#cmProp', { y: -26, rotation: 90, duration: 0.45, yoyo: true, repeat: 4, ease: 'sine.inOut' }, b1 + 0.5);
+    MASTER.to('#cmProp', { opacity: 0, duration: 0.2 }, b1 + 2.8);
+  }
+  // Beat 2: surprised little hop (strictly inside bounding box)
+  if (DATA.beats[2]) {
+    const b2 = DATA.beats[2].start_sec;
+    MASTER.to('#cmRig', { y: -12, duration: 0.2, yoyo: true, repeat: 1, ease: 'power2.out' }, b2 + 0.2);
+    MASTER.to('#cmArmL', { rotation: 22, duration: 0.22, yoyo: true, repeat: 1 }, b2 + 0.2);
+    MASTER.to('#cmArmR', { rotation: -22, duration: 0.22, yoyo: true, repeat: 1 }, b2 + 0.2);
+  }
+  // Beat 3: friendly wave
+  if (DATA.beats[3]) {
+    const b3 = DATA.beats[3].start_sec;
+    MASTER.to('#cmArmR', { rotation: -28, duration: 0.3 }, b3 + 0.1);
+    MASTER.to('#cmForeR', { rotation: -22, duration: 0.28, yoyo: true, repeat: 5, ease: 'sine.inOut' }, b3 + 0.4);
+  }
+
 
   DATA.beats.forEach((b, idx) => {
     const st = b.start_sec;
