@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -14,19 +14,36 @@
     font-family: 'Plus Jakarta Sans', 'DejaVu Sans', system-ui, sans-serif;
     position: relative;
   }
-  .stage {
-    position: absolute; inset: 0; overflow: hidden;
-    perspective: 1400px;
+
+  /* 4 Distinct Layout Themes */
+  body.theme-editorial_magazine {
+    background: #F4F1EA; color: #0F172A;
   }
+  body.theme-terminal_hacker {
+    background: #04080C; color: #E2E8F0;
+    font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace;
+  }
+  body.theme-minimal_kinetic {
+    background: #07090F; color: #F8FAFC;
+  }
+
+  .stage { position: absolute; inset: 0; overflow: hidden; perspective: 1400px; }
   .bg-layer {
     position: absolute; inset: -40px; z-index: 0;
     background-size: cover; background-position: center;
-    opacity: 0.34; will-change: transform;
+    opacity: 0.32; will-change: transform;
   }
+  body.theme-editorial_magazine .bg-layer { opacity: 0.09; filter: grayscale(0.4); }
+  body.theme-minimal_kinetic .bg-layer { opacity: 0.22; }
+
   .scrim {
     position: absolute; inset: 0; z-index: 1;
     background: radial-gradient(circle at 25% 20%, var(--accent, #38BDF8)24, transparent 52%),
                 linear-gradient(180deg, rgba(5,8,17,0.68), rgba(5,8,17,0.95));
+  }
+  body.theme-editorial_magazine .scrim {
+    background: radial-gradient(circle at 80% 15%, var(--accent, #2563EB)18, transparent 50%),
+                linear-gradient(180deg, rgba(244,241,234,0.72), rgba(244,241,234,0.94));
   }
   .grid-bg {
     position: absolute; inset: 0; z-index: 2; opacity: 0.14;
@@ -34,6 +51,12 @@
                       linear-gradient(to bottom, #1E293B 1px, transparent 1px);
     background-size: 72px 72px;
   }
+  body.theme-editorial_magazine .grid-bg {
+    opacity: 0.08;
+    background-image: linear-gradient(to right, #94A3B8 1px, transparent 1px),
+                      linear-gradient(to bottom, #94A3B8 1px, transparent 1px);
+  }
+
   .safe-top {
     position: absolute; top: 195px; left: 65px; right: 120px; z-index: 10;
     display: flex; flex-direction: column; gap: 16px;
@@ -41,8 +64,9 @@
   .progress-wrap {
     width: 100%; height: 8px; background: rgba(30,41,59,0.85); border-radius: 99px; overflow: hidden;
   }
+  body.theme-editorial_magazine .progress-wrap { background: rgba(15,23,42,0.12); }
   .progress-fill {
-    height: 100%; width: 0%; background: linear-gradient(90deg, #38BDF8, #A78BFA); border-radius: 99px;
+    height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent, #38BDF8), #A78BFA); border-radius: 99px;
   }
   .badge {
     display: inline-flex; align-self: flex-start; align-items: center; gap: 10px;
@@ -50,13 +74,22 @@
     background: #0F172A; border: 2px solid var(--accent, #38BDF8);
     color: var(--accent, #38BDF8); font-size: 22px; font-weight: 800; letter-spacing: 0.06em;
   }
+  body.theme-editorial_magazine .badge {
+    background: #0F172A; color: #F4F1EA; border-color: #0F172A;
+  }
 
-  /* Smooth Sliding Tab Dock */
+  /* Sliding Tab Dock */
   .tab-dock {
     position: absolute; top: 300px; left: 65px; right: 100px; z-index: 15;
     display: flex; gap: 8px; padding: 8px; border-radius: 20px;
     background: #0D1322; border: 1.5px solid #263248;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+  }
+  body.theme-editorial_magazine .tab-dock {
+    background: #EAE5DA; border-color: #D4CEC0; box-shadow: 0 8px 24px rgba(15,23,42,0.08);
+  }
+  body.theme-minimal_kinetic .tab-dock {
+    background: transparent; border: none; box-shadow: none; padding: 0; gap: 12px;
   }
   .tab-slider {
     position: absolute; top: 8px; bottom: 8px; left: 8px;
@@ -64,6 +97,9 @@
     box-shadow: 0 0 22px var(--accent, #38BDF8)66;
     z-index: 0; will-change: transform, width;
   }
+  body.theme-editorial_magazine .tab-slider { background: #0F172A; box-shadow: none; }
+  body.theme-minimal_kinetic .tab-slider { top: 0; bottom: 0; left: 0; border-radius: 99px; }
+
   .tab-pill {
     position: relative; z-index: 1;
     flex: 1; text-align: center; padding: 12px 8px; border-radius: 14px;
@@ -71,20 +107,18 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .tab-pill.active { color: #050811; }
+  body.theme-editorial_magazine .tab-pill.active { color: #F4F1EA; }
   .tab-pill.done { color: #CBD5E1; }
+  body.theme-editorial_magazine .tab-pill.done { color: #334155; }
 
-  /* Opaque Card Stack Viewport (zero text bleed-through) */
+  /* Card Viewport */
   .cards-viewport {
     position: absolute; top: 386px; left: 65px; right: 100px; height: 575px; z-index: 8;
     transform-style: preserve-3d;
   }
-  .card-slot {
-    position: absolute; inset: 0;
-    transform-style: preserve-3d; will-change: transform, opacity;
-  }
-  .card-zoom {
-    width: 100%; height: 100%; will-change: transform;
-  }
+  .card-slot { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform, opacity; }
+  .card-zoom { width: 100%; height: 100%; will-change: transform; }
+
   .beat-card {
     width: 100%; height: 100%;
     background: linear-gradient(180deg, #131B2E 0%, #0A0F1D 100%);
@@ -94,18 +128,47 @@
     display: flex; flex-direction: column; justify-content: space-between;
     position: relative; overflow: hidden;
   }
+  body.theme-editorial_magazine .beat-card {
+    background: #FFFFFF; border: 2px solid #DDD6C7; border-left: 12px solid var(--card-accent, #2563EB);
+    border-top: 2px solid #DDD6C7; border-radius: 22px;
+    box-shadow: 0 22px 55px rgba(15,23,42,0.12);
+  }
+  body.theme-terminal_hacker .beat-card {
+    background: #070C12; border: 2px solid #1E3A2F; border-top: 2px solid #1E3A2F;
+    border-radius: 18px; padding-top: 22px;
+  }
+  body.theme-minimal_kinetic .beat-card {
+    background: transparent; border: none; box-shadow: none; padding: 16px 8px;
+  }
+
+  .term-header {
+    display: none; align-items: center; gap: 10px; padding-bottom: 14px; margin-bottom: 14px;
+    border-bottom: 1px solid #1E293B; font-size: 18px; color: #64748B;
+  }
+  body.theme-terminal_hacker .term-header { display: flex; }
+  .term-dot { width: 13px; height: 13px; border-radius: 50%; }
+
   .specular {
     position: absolute; top: -50%; left: -60%; width: 48%; height: 200%;
     background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
     transform: rotate(25deg); pointer-events: none;
   }
+  body.theme-editorial_magazine .specular, body.theme-minimal_kinetic .specular { display: none; }
+
   .layer-pill {
     display: inline-block; padding: 6px 14px; border-radius: 8px;
     background: rgba(255,255,255,0.08); color: #94A3B8;
     font-size: 19px; font-weight: 800; margin-bottom: 8px;
   }
+  body.theme-editorial_magazine .layer-pill { background: #EFECE4; color: #475569; }
+
   .tag { font-size: 24px; font-weight: 800; letter-spacing: 0.06em; color: var(--card-accent, #38BDF8); margin-bottom: 8px; }
   .title { font-size: 50px; font-weight: 800; line-height: 1.09; color: #FFFFFF; margin-bottom: 14px; }
+  body.theme-editorial_magazine .title {
+    font-family: 'Instrument Serif', Georgia, serif; font-size: 62px; font-weight: 400; color: #0F172A; line-height: 1.04;
+  }
+  body.theme-minimal_kinetic .title { font-size: 58px; letter-spacing: -0.02em; }
+
   .stat-pill {
     display: inline-block; align-self: flex-start;
     padding: 9px 22px; border-radius: 12px;
@@ -113,8 +176,13 @@
     color: var(--card-accent, #38BDF8); font-size: 26px; font-weight: 800;
     font-variant-numeric: tabular-nums; margin-bottom: 14px;
   }
+  body.theme-editorial_magazine .stat-pill {
+    background: #0F172A; color: #FFFFFF; border-color: #0F172A;
+  }
+
   .bullets { display: flex; flex-direction: column; gap: 12px; }
   .bullet { display: flex; align-items: flex-start; gap: 12px; font-size: 26px; line-height: 1.28; color: #E2E8F0; }
+  body.theme-editorial_magazine .bullet { color: #1E293B; }
   .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--card-accent, #38BDF8); margin-top: 11px; flex-shrink: 0; }
 
   .code-box {
@@ -134,7 +202,9 @@
   .bar-group { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
   .bar-row { display: flex; flex-direction: column; gap: 6px; }
   .bar-lbl { display: flex; justify-content: space-between; font-size: 21px; font-weight: 700; color: #CBD5E1; }
+  body.theme-editorial_magazine .bar-lbl { color: #334155; }
   .bar-track { width: 100%; height: 14px; background: #1E293B; border-radius: 99px; overflow: hidden; }
+  body.theme-editorial_magazine .bar-track { background: #E2E8F0; }
   .bar-fill { height: 100%; border-radius: 99px; width: 0%; }
 
   .bento-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 8px; }
@@ -142,20 +212,26 @@
     background: #10182B; border: 2px solid rgba(255,255,255,0.14);
     border-radius: 22px; padding: 26px; font-size: 26px; font-weight: 800; line-height: 1.32;
   }
+  body.theme-editorial_magazine .bento-item {
+    background: #F8F6F1; border-color: #CBD5E1; color: #0F172A;
+  }
 
   .source-footer {
     font-size: 18px; color: #64748B; margin-top: 8px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
 
-  /* Floating Mini Notification / Verification Toast Tab */
+  /* Floating Mini Notification Toast */
   .mini-toast {
     position: absolute; right: 88px; top: 890px; z-index: 26;
     display: flex; align-items: center; gap: 14px;
     padding: 14px 22px; border-radius: 18px; max-width: 680px;
     background: #111A2E; border: 2px solid var(--toast-accent, #38BDF8);
-    box-shadow: 0 18px 42px rgba(0,0,0,0.85), 0 0 24px var(--toast-accent, #38BDF8)33;
+    box-shadow: 0 18px 42px rgba(0,0,0,0.85);
     opacity: 0; pointer-events: none; will-change: transform, opacity;
+  }
+  body.theme-editorial_magazine .mini-toast {
+    background: #0F172A; color: #FFFFFF; box-shadow: 0 18px 42px rgba(15,23,42,0.35);
   }
   .toast-icon {
     width: 38px; height: 38px; border-radius: 10px;
@@ -172,7 +248,7 @@
     filter: drop-shadow(0 6px 12px rgba(0,0,0,0.75)); opacity: 0;
   }
 
-  /* Universal Shorts/Reels Safe-Zone Captions (y: 1020..1260) */
+  /* Captions */
   .captions {
     position: absolute; left: 65px; right: 120px; top: 1035px; z-index: 30;
     display: flex; justify-content: center; align-items: center; min-height: 150px;
@@ -184,6 +260,12 @@
     background: rgba(5, 8, 17, 0.90); border: 2px solid rgba(255,255,255,0.14);
     box-shadow: 0 18px 45px rgba(0,0,0,0.72);
   }
+  body.theme-editorial_magazine .cap-box {
+    background: #0F172A; border-color: #0F172A;
+  }
+  body.theme-minimal_kinetic .cap-box {
+    background: transparent; border: none; box-shadow: none;
+  }
   .cap-word {
     font-size: 48px; font-weight: 800; color: #CBD5E1; line-height: 1.2;
     display: inline-block; letter-spacing: 0.01em;
@@ -193,15 +275,6 @@
     transform: scale(1.10);
     text-shadow: 0 0 24px currentColor, 0 4px 12px rgba(0,0,0,0.9);
   }
-
-  /* Anatomical FK Corner Stick-Figure Mascot (Easter Egg, unobtrusive bottom-left) */
-  .corner-mascot-box {
-    position: absolute; left: 46px; bottom: 88px; width: 136px; height: 170px; z-index: 22;
-    overflow: hidden; pointer-events: none;
-    border-radius: 20px;
-  }
-  .corner-mascot-svg { width: 100%; height: 100%; overflow: visible; }
-
 </style>
 </head>
 <body>
@@ -232,60 +305,6 @@
     <path d="M4 2 L26 14 L15 17 L11 28 Z" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round"/>
   </svg>
 
-  
-  <div class="corner-mascot-box" id="cornerMascotBox">
-    <svg class="corner-mascot-svg" id="cornerMascot" viewBox="0 0 120 155">
-      <!-- Ground shadow -->
-      <ellipse id="cmShadow" cx="60" cy="144" rx="22" ry="4" fill="rgba(56,189,248,0.22)" />
-      <!-- Juggling tiny ksnap cube prop -->
-      <rect id="cmProp" x="82" y="64" width="14" height="14" rx="3" fill="#38BDF8" opacity="0" />
-      <g id="cmRig" style="transform-origin: 60px 104px;">
-        <!-- Pelvis & Legs (hierarchical FK: thigh -> shin -> foot) -->
-        <g id="cmLegL" style="transform-origin: 55px 98px;">
-          <line x1="55" y1="98" x2="49" y2="120" stroke="#E2E8F0" stroke-width="5" stroke-linecap="round"/>
-          <g id="cmShinL" style="transform-origin: 49px 120px;">
-            <line x1="49" y1="120" x2="46" y2="140" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round"/>
-            <line x1="46" y1="140" x2="39" y2="141" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
-          </g>
-        </g>
-        <g id="cmLegR" style="transform-origin: 65px 98px;">
-          <line x1="65" y1="98" x2="71" y2="120" stroke="#E2E8F0" stroke-width="5" stroke-linecap="round"/>
-          <g id="cmShinR" style="transform-origin: 71px 120px;">
-            <line x1="71" y1="120" x2="74" y2="140" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round"/>
-            <line x1="74" y1="140" x2="82" y2="141" stroke="#38BDF8" stroke-width="5" stroke-linecap="round"/>
-          </g>
-        </g>
-        <!-- Torso & Neck -->
-        <g id="cmTorso" style="transform-origin: 60px 98px;">
-          <line x1="60" y1="98" x2="60" y2="62" stroke="#E2E8F0" stroke-width="5.5" stroke-linecap="round"/>
-          <line x1="60" y1="62" x2="60" y2="55" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/>
-          <!-- Head + Eyes -->
-          <g id="cmHead" style="transform-origin: 60px 55px;">
-            <circle cx="60" cy="40" r="14" fill="#0F172A" stroke="#E2E8F0" stroke-width="4.5"/>
-            <circle class="cm-eye" cx="55.5" cy="39" r="2.2" fill="#38BDF8"/>
-            <circle class="cm-eye" cx="64.5" cy="39" r="2.2" fill="#38BDF8"/>
-          </g>
-          <!-- Left Arm (shoulder -> elbow -> hand) -->
-          <g id="cmArmL" style="transform-origin: 58px 66px;">
-            <line x1="58" y1="66" x2="43" y2="80" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round"/>
-            <g id="cmForeL" style="transform-origin: 43px 80px;">
-              <line x1="43" y1="80" x2="36" y2="95" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/>
-              <circle cx="36" cy="95" r="3.2" fill="#38BDF8"/>
-            </g>
-          </g>
-          <!-- Right Arm (shoulder -> elbow -> hand) -->
-          <g id="cmArmR" style="transform-origin: 62px 66px;">
-            <line x1="62" y1="66" x2="77" y2="80" stroke="#E2E8F0" stroke-width="4.5" stroke-linecap="round"/>
-            <g id="cmForeR" style="transform-origin: 77px 80px;">
-              <line x1="77" y1="80" x2="84" y2="95" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/>
-              <circle cx="84" cy="95" r="3.2" fill="#38BDF8"/>
-            </g>
-          </g>
-        </g>
-      </g>
-    </svg>
-  </div>
-
   <div class="captions" id="capWrap"></div>
 </div>
 
@@ -293,9 +312,20 @@
 let DATA = null;
 let MASTER = null;
 let ACTIVE_IDX = -1;
+let PRESET = 'cyber_dock';
 
 function esc(s) {
   return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function resolvePreset(meta) {
+  const presets = ['cyber_dock', 'editorial_magazine', 'terminal_hacker', 'minimal_kinetic'];
+  const req = (meta && meta.layout_preset) || 'auto';
+  if (presets.includes(req)) return req;
+  const title = (meta && meta.title) || 'default';
+  let h = 0;
+  for (let i = 0; i < title.length; i++) h = (h * 31 + title.charCodeAt(i)) >>> 0;
+  return presets[h % presets.length];
 }
 
 function buildAllCards() {
@@ -336,11 +366,11 @@ function buildAllCards() {
         <div class="bullets">${blts}</div>
         <div class="bar-group" data-stagger="${idx}">
           <div class="bar-row">
-            <div class="bar-lbl"><span>PCIe 4.0 + 64GB RAM (2-bit)</span><span>41 tok/s</span></div>
+            <div class="bar-lbl"><span>Slim .ksnap</span><span>4.3 KB</span></div>
             <div class="bar-track"><div class="bar-fill" id="barA_${idx}" style="background:#38BDF8;"></div></div>
           </div>
           <div class="bar-row">
-            <div class="bar-lbl"><span>PCIe 3.0 SSD</span><span>~20 tok/s</span></div>
+            <div class="bar-lbl"><span>Full Snapshot</span><span>105.7 KB</span></div>
             <div class="bar-track"><div class="bar-fill" id="barB_${idx}" style="background:#F43F5E;"></div></div>
           </div>
         </div>`;
@@ -361,6 +391,12 @@ function buildAllCards() {
     slot.innerHTML = `
       <div class="card-zoom" id="zoom_${idx}">
         <div class="beat-card" style="--card-accent:${accent};">
+          <div class="term-header">
+            <span class="term-dot" style="background:#EF4444"></span>
+            <span class="term-dot" style="background:#F59E0B"></span>
+            <span class="term-dot" style="background:#10B981"></span>
+            <span style="margin-left:8px;">session_${idx + 1}.sh</span>
+          </div>
           <div class="specular" id="spec_${idx}"></div>
           <div>
             ${p.layer_label ? `<div class="layer-pill">${esc(p.layer_label)}</div>` : ''}
@@ -374,7 +410,14 @@ function buildAllCards() {
         </div>
       </div>`;
     vp.appendChild(slot);
-    gsap.set(slot, { x: idx === 0 ? 0 : 1120, y: 0, opacity: idx === 0 ? 1 : 0, scale: 1 });
+
+    if (PRESET === 'editorial_magazine') {
+      gsap.set(slot, { x: 0, y: idx === 0 ? 0 : 120, opacity: idx === 0 ? 1 : 0, scale: 1 });
+    } else if (PRESET === 'terminal_hacker' || PRESET === 'minimal_kinetic') {
+      gsap.set(slot, { x: 0, y: 0, opacity: idx === 0 ? 1 : 0, scale: idx === 0 ? 1 : 0.90 });
+    } else {
+      gsap.set(slot, { x: idx === 0 ? 0 : 1120, y: 0, opacity: idx === 0 ? 1 : 0, scale: 1 });
+    }
   });
 }
 
@@ -404,48 +447,21 @@ function showToastContent(callout) {
 
 window.initStage = (stageData) => {
   DATA = stageData;
+  PRESET = resolvePreset(DATA.meta);
+  document.body.className = `theme-${PRESET}`;
+
   const totalDur = DATA.total_dur_sec;
   buildAllCards();
   updateTabChrome(0);
 
-  // Measure tab pills for smooth GSAP slider travel
   const firstTab = document.getElementById('tab_0');
   if (firstTab) {
-    gsap.set('#tabSlider', { x: firstTab.offsetLeft - 8, width: firstTab.offsetWidth });
+    const pad = PRESET === 'minimal_kinetic' ? 0 : 8;
+    gsap.set('#tabSlider', { x: firstTab.offsetLeft - pad, width: firstTab.offsetWidth });
   }
 
   MASTER = gsap.timeline({ paused: true });
   MASTER.to('#progFill', { width: '100%', duration: totalDur, ease: 'none' }, 0);
-
-  // Subtle, anatomically-constrained FK animations for corner mascot
-  MASTER.to('#cmRig', { y: -3, duration: 0.65, repeat: Math.ceil(totalDur / 0.65), yoyo: true, ease: 'sine.inOut' }, 0);
-  // Beat 0: curious head scratch
-  MASTER.to('#cmArmR', { rotation: -24, duration: 0.35, ease: 'power2.out' }, 0.4);
-  MASTER.to('#cmForeR', { rotation: -32, duration: 0.35, ease: 'power2.out' }, 0.4);
-  MASTER.to('#cmHead', { rotation: 8, duration: 0.4, yoyo: true, repeat: 3, ease: 'sine.inOut' }, 0.8);
-  // Beat 1: playful mini cube bounce in corner
-  if (DATA.beats[1]) {
-    const b1 = DATA.beats[1].start_sec;
-    MASTER.to('#cmArmR', { rotation: -12, duration: 0.3 }, b1);
-    MASTER.to('#cmForeR', { rotation: -18, duration: 0.3 }, b1);
-    MASTER.to('#cmProp', { opacity: 1, duration: 0.2 }, b1 + 0.3);
-    MASTER.to('#cmProp', { y: -26, rotation: 90, duration: 0.45, yoyo: true, repeat: 4, ease: 'sine.inOut' }, b1 + 0.5);
-    MASTER.to('#cmProp', { opacity: 0, duration: 0.2 }, b1 + 2.8);
-  }
-  // Beat 2: surprised little hop (strictly inside bounding box)
-  if (DATA.beats[2]) {
-    const b2 = DATA.beats[2].start_sec;
-    MASTER.to('#cmRig', { y: -12, duration: 0.2, yoyo: true, repeat: 1, ease: 'power2.out' }, b2 + 0.2);
-    MASTER.to('#cmArmL', { rotation: 22, duration: 0.22, yoyo: true, repeat: 1 }, b2 + 0.2);
-    MASTER.to('#cmArmR', { rotation: -22, duration: 0.22, yoyo: true, repeat: 1 }, b2 + 0.2);
-  }
-  // Beat 3: friendly wave
-  if (DATA.beats[3]) {
-    const b3 = DATA.beats[3].start_sec;
-    MASTER.to('#cmArmR', { rotation: -28, duration: 0.3 }, b3 + 0.1);
-    MASTER.to('#cmForeR', { rotation: -22, duration: 0.28, yoyo: true, repeat: 5, ease: 'sine.inOut' }, b3 + 0.4);
-  }
-
 
   DATA.beats.forEach((b, idx) => {
     const st = b.start_sec;
@@ -454,23 +470,25 @@ window.initStage = (stageData) => {
     if (idx > 0) {
       const targetTab = document.getElementById(`tab_${idx}`);
       if (targetTab) {
+        const pad = PRESET === 'minimal_kinetic' ? 0 : 8;
         MASTER.to('#tabSlider', {
-          x: targetTab.offsetLeft - 8,
+          x: targetTab.offsetLeft - pad,
           width: targetTab.offsetWidth,
           duration: 0.44,
           ease: 'power3.inOut'
         }, st);
       }
 
-      // Smooth horizontal + depth card transition (opaque cards, zero overlap bleed)
-      MASTER.to(`#card_${idx - 1}`, {
-        x: -1080, scale: 0.94, opacity: 0, duration: 0.46, ease: 'power3.inOut'
-      }, st);
-      MASTER.fromTo(`#card_${idx}`,
-        { x: 1080, scale: 0.94, opacity: 0 },
-        { x: 0, scale: 1, opacity: 1, duration: 0.46, ease: 'power3.out' },
-        st
-      );
+      if (PRESET === 'editorial_magazine') {
+        MASTER.to(`#card_${idx - 1}`, { y: -90, opacity: 0, duration: 0.36, ease: 'power3.in' }, st);
+        MASTER.fromTo(`#card_${idx}`, { y: 120, opacity: 0 }, { y: 0, opacity: 1, duration: 0.44, ease: 'power3.out' }, st + 0.08);
+      } else if (PRESET === 'terminal_hacker' || PRESET === 'minimal_kinetic') {
+        MASTER.to(`#card_${idx - 1}`, { scale: 1.06, opacity: 0, duration: 0.32, ease: 'power2.in' }, st);
+        MASTER.fromTo(`#card_${idx}`, { scale: 0.90, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.40, ease: 'back.out(1.25)' }, st + 0.08);
+      } else {
+        MASTER.to(`#card_${idx - 1}`, { x: -1080, scale: 0.94, opacity: 0, duration: 0.46, ease: 'power3.inOut' }, st);
+        MASTER.fromTo(`#card_${idx}`, { x: 1080, scale: 0.94, opacity: 0 }, { x: 0, scale: 1, opacity: 1, duration: 0.46, ease: 'power3.out' }, st);
+      }
     }
 
     MASTER.fromTo(`[data-stagger="${idx}"]`,
@@ -484,15 +502,14 @@ window.initStage = (stageData) => {
       st + 0.25
     );
 
-    // Inner zoom isolated on #zoom_idx so #card_idx transition never glitches
     const cam = b.camera || {};
     MASTER.to(`#zoom_${idx}`, {
       scale: cam.zoom_to || 1.03, duration: Math.max(0.4, dur - 0.5), ease: 'sine.inOut'
     }, st + 0.48);
 
     if (b.visual.template === 'kinetic_stat') {
-      MASTER.to(`#barA_${idx}`, { width: '88%', duration: 0.75, ease: 'power3.out' }, st + 0.35);
-      MASTER.to(`#barB_${idx}`, { width: '44%', duration: 0.75, ease: 'power3.out' }, st + 0.50);
+      MASTER.to(`#barA_${idx}`, { width: '16%', duration: 0.75, ease: 'power3.out' }, st + 0.35);
+      MASTER.to(`#barB_${idx}`, { width: '92%', duration: 0.75, ease: 'power3.out' }, st + 0.50);
     }
 
     if (b.visual.template === 'screen_studio_code') {
@@ -505,7 +522,6 @@ window.initStage = (stageData) => {
       MASTER.to('#cursorSvg', { opacity: 0, duration: 0.2 }, st + dur - 0.25);
     }
 
-    // Floating mini notification / verification toast tab mid-beat
     if (b.callout) {
       const cAt = st + Math.max(0.6, dur * (b.callout.at_pct || 0.45));
       const cOut = Math.min(st + dur - 0.25, cAt + 2.4);
