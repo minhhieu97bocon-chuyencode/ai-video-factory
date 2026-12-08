@@ -1,15 +1,15 @@
 {
   "meta": {
-    "title": "Run a 180B AI Model Off Your SSD? (Magnitude Honest Breakdown) #Shorts",
-    "badge": "AI RADAR • DEC 2026",
+    "title": "Freeze & Resume Running Code Across VMs in 4KB? (Kyn VM) #Shorts",
+    "badge": "AI RADAR • OPEN SOURCE",
     "fps": 60,
     "resolution": "1080x1920",
-    "hook_type": "bold_claim",
+    "hook_type": "mid_action",
     "loop_match_cut": true,
     "sources": [
-      "github.com/magnitudedev/magnitude",
-      "windowsforum.com (Dec 8, 2026)",
-      "freakyjolly.com"
+      "github.com/tranhuykhang31032013-koocbiet/Kyn",
+      "npmjs.com/package/kyn-engine",
+      "pypi.org/project/kyn-vm"
     ]
   },
   "audio": {
@@ -23,8 +23,8 @@
     {
       "id": "beat_hook",
       "voice": {
-        "text": "This open-source engine runs a 180-billion parameter AI straight off your SSD.",
-        "speed": 1.04,
+        "text": "Imagine freezing a live AI agent mid-run and resuming it on another server from a four-kilobyte file.",
+        "speed": 1.03,
         "pause_after_ms": 220
       },
       "visual": {
@@ -32,22 +32,29 @@
         "animation_style": "typewriter_cursor",
         "motion_blur": true,
         "payload": {
-          "layer_label": "GITHUB TRENDING • +1.4K STARS TODAY",
-          "tag": "LOCAL AI BREAKTHROUGH",
-          "title": "Run Giant Models Without Giant VRAM",
-          "stat": "12,814 Stars • Apache 2.0",
+          "layer_label": "PROCESS-AS-A-VALUE VM",
+          "tag": "ZERO-REPLAY RUNTIME",
+          "title": "Freeze & Resume Live Code Anywhere",
+          "stat": "4,320 Bytes Slim .ksnap",
           "accent": "#38BDF8",
           "code_lines": [
-            "$ curl -fsSL https://magnitude.dev/install.sh | sh",
-            "→ Profiling GPU VRAM + System RAM + NVMe SSD...",
-            "✓ Streaming Qwen 180B MoE @ 41 tok/s (2-bit)"
+            "$ node engine/cli.mjs --freeze checkpoint.ksnap agent.kyn",
+            "→ Captured live stack & heap (4.3 KB slim snapshot)",
+            "✓ Resumed on Cloud VM without replaying step 0"
           ],
-          "bg_prompt": "futuristic dark cyan glowing NVMe microchip and server data stream minimal 4k"
+          "bg_prompt": "futuristic dark cyan glowing portable state crystal cube network minimal 4k"
         }
+      },
+      "callout": {
+        "badge": "ZERO REPLAY",
+        "text": "24.5x smaller than full snapshots",
+        "icon": "⚡",
+        "at_pct": 0.45,
+        "color": "#38BDF8"
       },
       "camera": {
         "zoom_from": 1.0,
-        "zoom_to": 1.15,
+        "zoom_to": 1.04,
         "focus_xy": [
           0.5,
           0.45
@@ -76,44 +83,44 @@
         "style": "word_spring_pop",
         "highlight_color": "#FFE600",
         "safe_y_px": 1060
-      },
-      "callout": {
-        "badge": "VERIFIED GITHUB REPO",
-        "text": "Apache 2.0 • 100% Open-Source Rust",
-        "icon": "✓",
-        "at_pct": 0.42,
-        "color": "#38BDF8"
       }
     },
     {
-      "id": "beat_how",
+      "id": "beat_what",
       "voice": {
-        "text": "Think of a sparse AI model like a giant hospital: only five percent of doctors work per word. Magnitude splits layers across GPU, RAM, and NVMe.",
+        "text": "This is Kyn, an open-source continuation VM. Instead of keeping pricey containers pinned in RAM while waiting for human approval, you freeze execution into a portable snapshot.",
         "speed": 1.0,
-        "pause_after_ms": 300
+        "pause_after_ms": 280
       },
       "visual": {
         "template": "ui_card_morph",
         "animation_style": "specular_sweep",
         "motion_blur": true,
         "payload": {
-          "layer_label": "HOW IT ACTUALLY WORKS",
-          "tag": "GITHUB • MAGNITUDEDEV",
-          "title": "Magnitude (Rust Engine)",
-          "stat": "GPU + RAM + NVMe Tiering",
+          "layer_label": "GITHUB • MPL-2.0 LICENSE",
+          "tag": "KYN ENGINE v1.1.8",
+          "title": "Kyn Portable Continuation VM",
+          "stat": "npm: kyn-engine • pip: kyn-vm",
           "accent": "#A78BFA",
           "bullets": [
-            "Prefetches MoE experts before GPU needs them",
-            "Read-only SSD streaming causes zero flash wear",
-            "1-click connect to Claude Code, Codex & Cline"
+            "Trampoline VM with zero V8 stack limits",
+            "Built-in ask_human() & rewind() time-travel",
+            "SHA-256 bytecode guard & AES-256-GCM custody"
           ],
-          "repo_url": "https://github.com/magnitudedev/magnitude",
-          "bg_prompt": "sleek dark violet 3D memory tiers hardware visualization abstract 4k"
+          "repo_url": "https://github.com/tranhuykhang31032013-koocbiet/Kyn",
+          "bg_prompt": "sleek dark violet cross-boundary cloud edge browser workflow minimal 4k"
         }
       },
+      "callout": {
+        "badge": "VERIFIED REPO",
+        "text": "Live Playground + Python & JS SDKs",
+        "icon": "✓",
+        "at_pct": 0.48,
+        "color": "#A78BFA"
+      },
       "camera": {
-        "zoom_from": 0.96,
-        "zoom_to": 1.04,
+        "zoom_from": 1.0,
+        "zoom_to": 1.03,
         "focus_xy": [
           0.5,
           0.5
@@ -137,21 +144,14 @@
         "style": "word_spring_pop",
         "highlight_color": "#00FF88",
         "safe_y_px": 1060
-      },
-      "callout": {
-        "badge": "SSD SAFETY CHECK",
-        "text": "Read-only streaming • Zero flash wear",
-        "icon": "⚡",
-        "at_pct": 0.48,
-        "color": "#A78BFA"
       }
     },
     {
       "id": "beat_catch",
       "voice": {
-        "text": "Here's the catch though: those forty-one token-per-second claims rely on tiny two-bit quants, and a slower PCIe three SSD cuts speed in half.",
-        "speed": 0.97,
-        "pause_after_ms": 400
+        "text": "To be fair, it's a specialized runtime, not a drop-in replacement for every Python C-extension — you write workflows in Kyn or offload pure math to WebAssembly.",
+        "speed": 0.98,
+        "pause_after_ms": 340
       },
       "visual": {
         "template": "kinetic_stat",
@@ -159,21 +159,28 @@
         "motion_blur": true,
         "payload": {
           "layer_label": "REALITY CHECK",
-          "tag": "HARDWARE & QUANT LIMITS",
-          "title": "Not Magic — Check Your Specs",
-          "stat": "64GB+ RAM & PCIe 4.0 Recommended",
+          "tag": "ARCHITECTURE TRADE-OFF",
+          "title": "Slim .ksnap vs Full Snapshot",
+          "stat": "4.3 KB vs 105.7 KB",
           "accent": "#F43F5E",
           "bullets": [
-            "Big MoE demos use aggressive 2-bit quants",
-            "PCIe 3.0 NVMe roughly halves decode speed",
-            "249B DeepSeek file still needs 128GB RAM"
+            "Dedicated .kyn language + @wasm leaf offload",
+            "Strict fs/net allowlists & SSRF sandbox",
+            "Ideal for long-running HITL agent flows"
           ],
-          "bg_prompt": "dark crimson amber warning hardware telemetry minimal abstract 4k"
+          "bg_prompt": "dark crimson amber technical telemetry lines minimal abstract 4k"
         }
+      },
+      "callout": {
+        "badge": "SANDBOX GUARD",
+        "text": "Rejects mismatched bytecode (SHA-256)",
+        "icon": "!",
+        "at_pct": 0.45,
+        "color": "#F43F5E"
       },
       "camera": {
         "zoom_from": 1.0,
-        "zoom_to": 1.12,
+        "zoom_to": 1.04,
         "focus_xy": [
           0.5,
           0.42
@@ -202,42 +209,42 @@
         "style": "word_spring_pop",
         "highlight_color": "#FFE600",
         "safe_y_px": 1060
-      },
-      "callout": {
-        "badge": "BENCHMARK SOURCE",
-        "text": "WindowsForum Dec 8 • Q2_0 66GB file",
-        "icon": "!",
-        "at_pct": 0.45,
-        "color": "#F43F5E"
       }
     },
     {
       "id": "beat_debate",
       "voice": {
-        "text": "So pick your camp: run giant local AI off your SSD, or stick to fast cloud APIs? Drop one or two below.",
+        "text": "Would you pause agents as portable four-kilobyte snapshots, or keep containers running? Drop one or two below, and check the link to try Kyn.",
         "speed": 1.02,
-        "pause_after_ms": 240
+        "pause_after_ms": 220
       },
       "visual": {
         "template": "bento_grid",
         "animation_style": "spring_pop",
         "motion_blur": false,
         "payload": {
-          "layer_label": "PICK YOUR CAMP",
-          "tag": "LOCAL VS CLOUD",
-          "title": "SSD Local AI vs Cloud APIs",
+          "layer_label": "TRY KYN NOW",
+          "tag": "PICK YOUR CAMP",
+          "title": "4KB Snapshots vs Live Containers",
           "stat": "Comment 1 or 2",
           "accent": "#34D399",
           "bullets": [
-            "1: Local SSD AI (Zero token bills)",
-            "2: Cloud APIs (Max speed, zero disk bloat)"
+            "1: Portable .ksnap (Zero idle RAM cost)",
+            "2: Keep Docker Containers Running"
           ],
           "bg_prompt": "dark emerald neon split decision grid minimal 4k"
         }
       },
+      "callout": {
+        "badge": "OPEN SOURCE",
+        "text": "Star Kyn on GitHub • Link in description",
+        "icon": "★",
+        "at_pct": 0.4,
+        "color": "#34D399"
+      },
       "camera": {
         "zoom_from": 1.0,
-        "zoom_to": 1.05,
+        "zoom_to": 1.03,
         "focus_xy": [
           0.5,
           0.5
@@ -261,13 +268,6 @@
         "style": "word_spring_pop",
         "highlight_color": "#00FF88",
         "safe_y_px": 1060
-      },
-      "callout": {
-        "badge": "POLL ACTIVE",
-        "text": "Drop 1 or 2 in comments below",
-        "icon": "#",
-        "at_pct": 0.4,
-        "color": "#34D399"
       }
     }
   ]
