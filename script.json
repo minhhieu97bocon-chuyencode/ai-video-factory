@@ -1,48 +1,237 @@
 {
-  "badge": "AI RADAR • DEC 2026",
-  "hook": "Three open-source AI agents are taking over developer workflows right now — here is what they actually do.",
-  "segments": [
+  "meta": {
+    "title": "One Terminal Command Rewrote 40 Files (Claude Code Honest Review) #Shorts",
+    "badge": "AI RADAR • DEC 2026",
+    "fps": 60,
+    "resolution": "1080x1920",
+    "hook_type": "mid_action",
+    "loop_match_cut": true
+  },
+  "audio": {
+    "tts_model": "@cf/deepgram/aura-2-en",
+    "voice_speaker": "orion",
+    "bgm_track": "auto_cc0",
+    "bgm_duck_threshold": 0.03,
+    "target_lufs": -14.0
+  },
+  "beats": [
     {
-      "tag": "#1 • AUTONOMOUS WORKFLOWS",
-      "title": "AutoGPT",
-      "stat": "188.3K Stars",
-      "repo_url": "https://github.com/Significant-Gravitas/AutoGPT",
-      "accent": "#38BDF8",
-      "bullets": [
-        "Visual drag-and-drop agent builder",
-        "Continuous multi-step web & API triggers",
-        "Self-hostable open-source platform"
+      "id": "beat_hook",
+      "voice": {
+        "text": "One terminal command just rewrote forty files while I watched.",
+        "speed": 1.04,
+        "pause_after_ms": 220
+      },
+      "visual": {
+        "template": "screen_studio_code",
+        "animation_style": "typewriter_cursor",
+        "motion_blur": true,
+        "payload": {
+          "tag": "LIVE TERMINAL RUN",
+          "title": "40 Files Edited Automatically",
+          "stat": "Zero IDE • Pure CLI",
+          "accent": "#38BDF8",
+          "code_lines": [
+            "$ claude \"refactor auth middleware + add unit tests\"",
+            "→ Mapping 142 files across /src and /tests...",
+            "✓ Updated 40 files | 28/28 tests passing"
+          ],
+          "bg_prompt": "dark obsidian minimal futuristic terminal matrix glow blue abstract 4k"
+        }
+      },
+      "camera": {
+        "zoom_from": 1.0,
+        "zoom_to": 1.18,
+        "focus_xy": [
+          0.5,
+          0.45
+        ],
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "transition_out": "whip_pan_left"
+      },
+      "sfx": [
+        {
+          "cue": "sub_hit",
+          "offset_ms": 40,
+          "gain_db": -6
+        },
+        {
+          "cue": "mech_key",
+          "offset_ms": 350,
+          "gain_db": -16
+        },
+        {
+          "cue": "whoosh_fast",
+          "offset_ms": -180,
+          "gain_db": -10
+        }
       ],
-      "narration": "First up, AutoGPT with over 188 thousand stars. It lets you chain web triggers, APIs, and LLM steps inside a visual workflow builder that runs continuously."
+      "caption": {
+        "style": "word_spring_pop",
+        "highlight_color": "#FFE600",
+        "safe_y_px": 1060
+      }
     },
     {
-      "tag": "#2 • TERMINAL CODING",
-      "title": "Claude Code",
-      "stat": "158.4K Stars",
-      "repo_url": "https://github.com/anthropics/claude-code",
-      "accent": "#A78BFA",
-      "bullets": [
-        "Maps entire multi-file codebases fast",
-        "Edits files, runs tests, commits via CLI",
-        "Zero IDE lock-in, works in any shell"
+      "id": "beat_what",
+      "voice": {
+        "text": "This is Claude Code, an open-source agent living inside your shell. Think of it like a senior engineer with direct keys to your repo.",
+        "speed": 1.0,
+        "pause_after_ms": 320
+      },
+      "visual": {
+        "template": "ui_card_morph",
+        "animation_style": "specular_sweep",
+        "motion_blur": true,
+        "payload": {
+          "tag": "GITHUB • ANTHROPICS",
+          "title": "Claude Code",
+          "stat": "158,400+ GitHub Stars",
+          "accent": "#A78BFA",
+          "bullets": [
+            "Reads your entire multi-file codebase",
+            "Runs terminal tests & fixes failures",
+            "Works in any shell with zero IDE lock-in"
+          ],
+          "repo_url": "https://github.com/anthropics/claude-code",
+          "bg_prompt": "sleek dark purple glowing neural server architecture abstract 4k"
+        }
+      },
+      "camera": {
+        "zoom_from": 0.96,
+        "zoom_to": 1.04,
+        "focus_xy": [
+          0.5,
+          0.5
+        ],
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "transition_out": "whip_pan_left"
+      },
+      "sfx": [
+        {
+          "cue": "ui_click",
+          "offset_ms": 200,
+          "gain_db": -14
+        },
+        {
+          "cue": "whoosh_fast",
+          "offset_ms": -180,
+          "gain_db": -10
+        }
       ],
-      "narration": "Second, Claude Code at 158 thousand stars. It lives straight inside your terminal, reads your entire repo, runs test suites, and ships multi-file pull requests."
+      "caption": {
+        "style": "word_spring_pop",
+        "highlight_color": "#00FF88",
+        "safe_y_px": 1060
+      }
     },
     {
-      "tag": "#3 • LIGHTWEIGHT CLI AGENT",
-      "title": "OpenAI Codex CLI",
-      "stat": "137.5K Stars",
-      "repo_url": "https://github.com/openai/codex",
-      "accent": "#34D399",
-      "bullets": [
-        "Sandboxed local execution by default",
-        "Fast diff previews & shell automation",
-        "Open-source Rust & TypeScript core"
+      "id": "beat_critique",
+      "voice": {
+        "text": "Here's the catch though: it burns through API tokens fast, and one careless prompt can wreck uncommitted files.",
+        "speed": 0.97,
+        "pause_after_ms": 420
+      },
+      "visual": {
+        "template": "kinetic_stat",
+        "animation_style": "spring_pop",
+        "motion_blur": true,
+        "payload": {
+          "tag": "REALITY CHECK",
+          "title": "Watch Your Quota & Git",
+          "stat": "High Token Burn Risk",
+          "accent": "#F43F5E",
+          "bullets": [
+            "Multi-file loops consume context quickly",
+            "Always run on a clean git branch first",
+            "Never trust any agent blindly"
+          ],
+          "bg_prompt": "dark red amber warning cyber telemetry dashboard minimal abstract 4k"
+        }
+      },
+      "camera": {
+        "zoom_from": 1.0,
+        "zoom_to": 1.12,
+        "focus_xy": [
+          0.5,
+          0.4
+        ],
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "transition_out": "whip_pan_left"
+      },
+      "sfx": [
+        {
+          "cue": "riser_1s",
+          "offset_ms": 50,
+          "gain_db": -12
+        },
+        {
+          "cue": "sub_hit",
+          "offset_ms": 1120,
+          "gain_db": -7
+        },
+        {
+          "cue": "whoosh_fast",
+          "offset_ms": -180,
+          "gain_db": -10
+        }
       ],
-      "narration": "Third, OpenAI Codex CLI with 137 thousand stars. Built for fast local code edits and sandboxed shell commands with clear diff previews before anything runs."
+      "caption": {
+        "style": "word_spring_pop",
+        "highlight_color": "#FFE600",
+        "safe_y_px": 1060
+      }
+    },
+    {
+      "id": "beat_debate",
+      "voice": {
+        "text": "So pick your camp: are you shipping from the terminal now, or sticking to your classic IDE? Drop one or two below.",
+        "speed": 1.02,
+        "pause_after_ms": 250
+      },
+      "visual": {
+        "template": "bento_grid",
+        "animation_style": "spring_pop",
+        "motion_blur": false,
+        "payload": {
+          "tag": "PICK YOUR CAMP",
+          "title": "Terminal Agent vs Classic IDE",
+          "stat": "Comment 1 or 2",
+          "accent": "#34D399",
+          "bullets": [
+            "1: Terminal AI Agent (Max speed)",
+            "2: Classic IDE (Full manual control)"
+          ],
+          "bg_prompt": "dark emerald teal minimal geometric grid glow 4k"
+        }
+      },
+      "camera": {
+        "zoom_from": 1.0,
+        "zoom_to": 1.05,
+        "focus_xy": [
+          0.5,
+          0.5
+        ],
+        "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "transition_out": "match_cut"
+      },
+      "sfx": [
+        {
+          "cue": "ui_click",
+          "offset_ms": 150,
+          "gain_db": -14
+        },
+        {
+          "cue": "ui_click",
+          "offset_ms": 650,
+          "gain_db": -14
+        }
+      ],
+      "caption": {
+        "style": "word_spring_pop",
+        "highlight_color": "#00FF88",
+        "safe_y_px": 1060
+      }
     }
-  ],
-  "cta_title": "Daily Open-Source AI Radar",
-  "cta_sub": "Verified GitHub Repos • Links Below",
-  "cta": "Subscribe for daily verified AI tool breakdowns, and check the pinned comment for all three GitHub links."
+  ]
 }
