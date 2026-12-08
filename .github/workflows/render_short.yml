@@ -1,0 +1,44 @@
+name: Render AI Tech Short
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Optional topic label"
+        required: false
+        default: "AI Agents"
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install --quiet edge-tts pillow
+
+      - name: Render 1080x1920 Short
+        run: python render_short.py
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-short-mp4
+          path: output/ai_short.mp4
+
+      - name: Publish to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete demo-short --yes || true
+          gh release create demo-short output/ai_short.mp4 --title "Demo AI Tech Short" --notes "Rendered automatically via GitHub Actions"

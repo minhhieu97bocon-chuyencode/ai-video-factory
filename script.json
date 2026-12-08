@@ -1,0 +1,30 @@
+{
+  "badge": "AI RADAR • DEC 2026",
+  "hook": "Three open-source AI agent tools developers are starring right now.",
+  "segments": [
+    {
+      "tag": "#1 • AUTOMATION",
+      "title": "AutoGPT",
+      "stat": "188.3K Stars",
+      "accent": "#38BDF8",
+      "narration": "Number one, AutoGPT with over 188 thousand stars for multi-platform AI task automation."
+    },
+    {
+      "tag": "#2 • TERMINAL CODING",
+      "title": "Claude Code",
+      "stat": "158.4K Stars (+866/mo)",
+      "accent": "#A78BFA",
+      "narration": "Number two, Claude Code at 158 thousand stars, built for deep codebase understanding right inside your terminal."
+    },
+    {
+      "tag": "#3 • CLI AGENT",
+      "title": "OpenAI Codex CLI",
+      "stat": "137.5K Stars (+706/mo)",
+      "accent": "#34D399",
+      "narration": "Number three, OpenAI Codex CLI with 137 thousand stars for fast local code edits and shell workflows."
+    }
+  ],
+  "cta_title": "Follow for Daily AI Tools",
+  "cta_sub": "Links & stack breakdown in description",
+  "cta": "Follow for daily open-source AI breakdowns, and check the description for links."
+}
