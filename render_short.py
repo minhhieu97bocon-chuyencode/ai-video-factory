@@ -1,7 +1,8 @@
-"""v5.1 Pro Director Shorts Renderer (Solo + 2-Voice Dialogue Skit):
-- Audio-First Sync: @cf/deepgram/aura-2-en (10-key CF rotation) + Edge-TTS multi-voice fallback + FFmpeg Voice Mastering (-14 LUFS) + @cf/openai/whisper
-- Clean SFX & Dynamic Auto-Ducking: Synthesized CC0 SFX cues + Wikimedia CC0/PD BGM with sidechaincompress
-- Deterministic 60fps GSAP + Playwright: Pre-blurred FLUX.1 backgrounds + stage.html seekToFrame(f) -> FFmpeg pipe
+"""v8.0 Pro Director Shorts Renderer (3D Screen Studio + 1.5-2.2s Micro-Beat Chunker + Local Image Evidence):
+- Audio-First Sync: @cf/deepgram/aura-2-en + Edge-TTS multi-voice fallback + FFmpeg Voice Mastering (-14 LUFS) + @cf/openai/whisper
+- Micro-Beat Chunker: Splits beats into 1.5-2.2s visual-reset micro-beats with RMS peak_z triggers
+- Deterministic 60fps RMS Envelope + Procedural Exponential SFX + Rhythmic BGM + Sidechain Ducking
+- Multi-Plane 3D Screen Studio Playwright + GSAP seekToFrame(f) -> FFmpeg MJPEG q95 pipe
 """
 
 from __future__ import annotations
@@ -9,16 +10,19 @@ from __future__ import annotations
 import asyncio
 import base64
 import json
+import math
 import os
 import re
 import shutil
 import subprocess
 import sys
+import wave
 from pathlib import Path
 from typing import Any
 
 import edge_tts
 import httpx
+import numpy as np
 from playwright.async_api import async_playwright
 
 W, H = 1080, 1920
@@ -32,7 +36,8 @@ EDGE_VOICE_MAP = {
     "luna": "en-US-EmmaNeural",
     "athena": "en-US-JennyNeural",
 }
-UA = "Mozilla/5.0 (compatible; ai-video-factory/5.1; +https://github.com/minhhieu97bocon-chuyencode/ai-video-factory)"
+CLAUSE_WORDS = {"but", "and", "so", "which", "because", "instead", "then", "until", "while", "or"}
+UA = "Mozilla/5.0 (compatible; ai-video-factory/8.0; +https://github.com/minhhieu97bocon-chuyencode/ai-video-factory)"
 
 
 def _parse_cf_accounts() -> list[tuple[str, str]]:
@@ -119,6 +124,86 @@ def _ffprobe_duration(path: Path) -> float:
     return float(p.stdout.strip() or "3.0")
 
 
+def _compute_wav_rms(wav_path: Path, fps: int = FPS) -> tuple[list[float], list[float]]:
+    with wave.open(str(wav_path), "rb") as wf:
+        sr = wf.getframerate()
+        n_frames = wf.getnframes()
+        raw = wf.readframes(n_frames)
+    samples = np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0
+    step = max(1, int(round(sr / fps)))
+    n_vid = max(1, int(math.ceil(len(samples) / step)))
+    rms_vals: list[float] = []
+    for f in range(n_vid):
+        seg = samples[f * step : (f + 1) * step]
+        val = float(np.sqrt(np.mean(seg * seg))) if len(seg) else 0.0
+        rms_vals.append(val)
+    arr = np.array(rms_vals, dtype=np.float32)
+    mx = float(np.max(arr)) if len(arr) else 1.0
+    norm = (arr / max(1e-5, mx)).tolist()
+    mu = float(np.mean(arr))
+    sd = float(np.std(arr)) + 1e-6
+    z_scores = ((arr - mu) / sd).tolist()
+    return [round(x, 3) for x in norm], [round(z, 3) for z in z_scores]
+
+
+def _chunk_micro_beats(
+    words: list[tuple[float, float, str]],
+    base_offset: float,
+    rms_z: list[float],
+    min_s: float = 1.45,
+    max_s: float = 2.25,
+    speaker_name: str = "",
+    speaker_color: str = "",
+) -> list[dict[str, Any]]:
+    if not words:
+        return []
+    micro_beats: list[dict[str, Any]] = []
+    start_idx = 0
+    while start_idx < len(words):
+        t0 = words[start_idx][0]
+        best_i: int | None = None
+        best_score = -1e9
+        for i in range(start_idx, len(words)):
+            dur = words[i][1] - t0
+            if dur < 1.05 and i < len(words) - 1:
+                continue
+            if i == len(words) - 1:
+                best_i = i
+                break
+            gap = max(0.0, words[i + 1][0] - words[i][1])
+            punct = 1.0 if words[i][2][-1:] in ".,!?:;—" else 0.0
+            clause = 1.0 if words[i + 1][2].lower().strip(".,!?") in CLAUSE_WORDS else 0.0
+            dur_prior = math.exp(-((dur - 1.75) ** 2) / (2.0 * 0.35 ** 2))
+            score = 3.0 * gap + 2.5 * punct + 1.5 * clause + 1.5 * dur_prior
+            if dur >= min_s and score > best_score:
+                best_score, best_i = score, i
+            if dur >= max_s:
+                best_i = best_i if best_i is not None else i
+                break
+        if best_i is None:
+            best_i = len(words) - 1
+
+        abs_start = base_offset + t0
+        abs_end = base_offset + words[best_i][1]
+        f0 = max(0, min(len(rms_z) - 1, int(abs_start * FPS)))
+        f1 = max(f0 + 1, min(len(rms_z), int(abs_end * FPS) + 1))
+        peak_z = max(rms_z[f0:f1]) if rms_z else 0.0
+
+        micro_beats.append({
+            "start": abs_start,
+            "end": abs_end + 0.06,
+            "peak_z": round(float(peak_z), 2),
+            "speaker_name": speaker_name,
+            "speaker_color": speaker_color,
+            "words": [
+                {"s": base_offset + w[0], "e": base_offset + w[1], "t": w[2]}
+                for w in words[start_idx : best_i + 1]
+            ],
+        })
+        start_idx = best_i + 1
+    return micro_beats
+
+
 async def _synth_and_master_utterance(
     text: str,
     speed: float,
@@ -135,6 +220,7 @@ async def _synth_and_master_utterance(
         print(f"TTS [{speaker}]: Using pre-generated audio {audio_file}")
     else:
         cf_audio = await cf_pool.run_binary("@cf/deepgram/aura-2-en", {"text": text, "speaker": speaker})
+
     if audio_file and Path(audio_file).exists():
         pass
     elif cf_audio:
@@ -150,9 +236,10 @@ async def _synth_and_master_utterance(
                 buf.extend(ch["data"])
         raw_path.write_bytes(bytes(buf))
 
-    # FFmpeg Voice Mastering Chain (-14 LUFS + deesser + EQ + compressor)
     af = (
-        f"silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_silence=0.08:start_threshold=-45dB,areverse,atempo={speed:.3f},"
+        f"silenceremove=start_periods=1:start_silence=0.04:start_threshold=-45dB,"
+        f"areverse,silenceremove=start_periods=1:start_silence=0.06:start_threshold=-45dB,areverse,"
+        f"atempo={speed:.3f},"
         "highpass=f=85:poles=2,"
         "equalizer=f=250:t=q:w=1.2:g=-3,"
         "equalizer=f=3200:t=q:w=1.0:g=2.5,"
@@ -166,7 +253,6 @@ async def _synth_and_master_utterance(
     )
     dur = _ffprobe_duration(clean_path)
 
-    # Whisper timestamps on mastered audio
     words = await cf_pool.run_whisper(clean_path.read_bytes())
     if not words:
         toks = text.split()
@@ -178,12 +264,12 @@ async def _synth_and_master_utterance(
 def _build_sfx_bank(sfx_dir: Path) -> dict[str, Path]:
     sfx_dir.mkdir(exist_ok=True)
     specs = {
-        "sub_hit": ["-f", "lavfi", "-i", "sine=frequency=65:duration=0.35", "-af", "afade=t=in:st=0:d=0.01,afade=t=out:st=0.06:d=0.29"],
-        "whoosh_fast": ["-f", "lavfi", "-i", "anoisesrc=c=pink:d=0.32", "-af", "bandpass=f=900:width_type=h:w=800,afade=t=in:st=0:d=0.14,afade=t=out:st=0.14:d=0.18"],
-        "ui_click": ["-f", "lavfi", "-i", "sine=frequency=1250:duration=0.045", "-af", "afade=t=out:st=0.005:d=0.04"],
-        "mech_key": ["-f", "lavfi", "-i", "anoisesrc=c=white:d=0.035", "-af", "bandpass=f=2400:w=900,afade=t=out:st=0.005:d=0.03"],
-        "pop_bubble": ["-f", "lavfi", "-i", "sine=frequency=820:duration=0.065", "-af", "afade=t=in:st=0:d=0.005,afade=t=out:st=0.015:d=0.05"],
-        "riser_1s": ["-f", "lavfi", "-i", "anoisesrc=c=pink:d=1.0", "-af", "bandpass=f=600:w=500,afade=t=in:st=0:d=0.95,afade=t=out:st=0.95:d=0.05"],
+        "sub_hit": ["-f", "lavfi", "-i", "aevalsrc=0.85*sin(2*PI*(120*exp(-18*t)+42)*t)*exp(-6*t):d=0.5:s=48000"],
+        "whoosh_fast": ["-f", "lavfi", "-i", "anoisesrc=d=0.45:c=pink:r=48000:a=0.8", "-af", "bandpass=f=900:w=1200,afade=t=in:ss=0:d=0.20:curve=exp,afade=t=out:st=0.20:d=0.25:curve=exp"],
+        "ui_click": ["-f", "lavfi", "-i", "aevalsrc=0.7*sin(2*PI*(600*exp(-60*t)+180)*t)*exp(-70*t):d=0.06:s=48000"],
+        "pop_bubble": ["-f", "lavfi", "-i", "aevalsrc=0.75*sin(2*PI*(720*exp(-55*t)+220)*t)*exp(-65*t):d=0.07:s=48000"],
+        "mech_key": ["-f", "lavfi", "-i", "anoisesrc=c=white:d=0.035:r=48000", "-af", "bandpass=f=2400:w=900,afade=t=out:st=0.005:d=0.03"],
+        "riser_1s": ["-f", "lavfi", "-i", r"aevalsrc=0.4*sin(2*PI*90*(pow(16\,t/1.2)-1)/(log(16)/1.2)):d=1.2:s=48000", "-af", "afade=t=in:ss=0:d=1.1:curve=exp,afade=t=out:st=1.15:d=0.05"],
     }
     bank: dict[str, Path] = {}
     for name, args in specs.items():
@@ -216,7 +302,7 @@ async def _fetch_clean_bgm(out_bgm: Path, target_dur: float) -> bool:
                             dl = out_bgm.with_suffix(".dl")
                             dl.write_bytes(aud.content)
                             subprocess.run(
-                                ["ffmpeg", "-loglevel", "error", "-nostats", "-y", "-stream_loop", "-1", "-i", str(dl), "-t", f"{target_dur:.2f}", "-ar", "48000", "-c:a", "aac", "-b:a", "128k", str(out_bgm)],
+                                ["ffmpeg", "-loglevel", "error", "-nostats", "-y", "-stream_loop", "-1", "-i", str(dl), "-t", f"{target_dur:.2f}", "-ar", "48000", "-ac", "2", "-c:a", "aac", "-b:a", "128k", str(out_bgm)],
                                 check=True,
                             )
                             print(f"BGM: Wikimedia ({lic}) OK")
@@ -224,17 +310,20 @@ async def _fetch_clean_bgm(out_bgm: Path, target_dur: float) -> bool:
     except Exception as exc:
         print(f"BGM Wikimedia fallback: {exc}")
 
+    expr = (
+        r"0.45*sin(2*PI*(95*exp(-22*mod(t\,0.5))+45)*mod(t\,0.5))*exp(-7*mod(t\,0.5))"
+        "+0.18*sin(2*PI*146.83*t)*(0.5+0.5*sin(2*PI*2*t))"
+        "+0.14*sin(2*PI*220.0*t)*(0.5+0.5*cos(2*PI*2*t))"
+    )
     subprocess.run(
         [
             "ffmpeg", "-loglevel", "error", "-nostats", "-y",
-            "-f", "lavfi", "-i", f"sine=frequency=110:duration={target_dur:.2f}",
-            "-f", "lavfi", "-i", f"sine=frequency=164.81:duration={target_dur:.2f}",
-            "-filter_complex", "[0:a][1:a]amix=inputs=2:duration=shortest,lowpass=f=360[a]",
-            "-map", "[a]", "-ar", "48000", "-ac", "2", "-c:a", "aac", "-b:a", "128k", str(out_bgm),
+            "-f", "lavfi", "-i", f"aevalsrc={expr}:d={target_dur:.2f}:s=48000",
+            "-af", "lowpass=f=1800", "-ar", "48000", "-ac", "2", "-c:a", "aac", "-b:a", "128k", str(out_bgm),
         ],
         check=True,
     )
-    print("BGM: Clean ambient pad OK")
+    print("BGM: Procedural 120 BPM synth pulse OK")
     return True
 
 
@@ -289,8 +378,7 @@ async def main() -> None:
     default_speaker = cfg["audio"].get("voice_speaker", "orion")
     cast = cfg.get("cast", {})
 
-    # 1. Audio-First Synthesis & Mastering per Beat (supports solo & multi-turn dialogue)
-    beats_timeline: list[dict[str, Any]] = []
+    beats_raw: list[dict[str, Any]] = []
     voice_inputs: list[Path] = []
     voice_delays: list[int] = []
     sfx_events: list[tuple[Path, int, float]] = []
@@ -299,7 +387,7 @@ async def main() -> None:
     cursor_sec = 0.0
     for idx, b in enumerate(cfg["beats"]):
         beat_start = cursor_sec
-        chunks: list[dict[str, Any]] = []
+        utterance_words: list[tuple[float, list[tuple[float, float, str]], str, str]] = []
         turns_out: list[dict[str, Any]] = []
 
         voice_cfg = b["voice"]
@@ -316,48 +404,26 @@ async def main() -> None:
                 raw_p = tmp_dir / f"raw_{idx}_{t_idx}.mp3"
                 clean_p = tmp_dir / f"clean_{idx}_{t_idx}.m4a"
                 dur, words = await _synth_and_master_utterance(
-                    turn["text"],
-                    float(turn.get("speed", 1.03)),
-                    spk,
-                    edge_v,
-                    raw_p,
-                    clean_p,
-                    cf_pool,
-                    audio_file=turn.get("audio_file"),
+                    turn["text"], float(turn.get("speed", 1.03)), spk, edge_v,
+                    raw_p, clean_p, cf_pool, audio_file=turn.get("audio_file"),
                 )
 
                 t_start = cursor_sec
-                t_pause = float(turn.get("pause_after_ms", 140)) / 1000.0
+                t_pause = float(turn.get("pause_after_ms", 120)) / 1000.0
                 t_end = t_start + dur + t_pause
 
                 voice_inputs.append(clean_p)
                 voice_delays.append(int(round(t_start * 1000)))
-
-                if "pop_bubble" in sfx_bank:
-                    sfx_events.append((sfx_bank["pop_bubble"], max(0, int(round(t_start * 1000))), -16.0))
-
-                for j in range(0, len(words), 3):
-                    grp = words[j : j + 3]
-                    chunks.append({
-                        "start": t_start + grp[0][0],
-                        "end": t_start + grp[-1][1] + 0.08,
-                        "speaker_name": spk_name,
-                        "speaker_color": spk_color,
-                        "words": [{"s": t_start + w[0], "e": t_start + w[1], "t": w[2]} for w in grp],
-                    })
+                sfx_events.append((sfx_bank["pop_bubble"], max(0, int(round(t_start * 1000))), -15.0))
+                utterance_words.append((t_start, words, spk_name, spk_color))
 
                 turns_out.append({
-                    "role": role_id,
-                    "name": spk_name,
-                    "color": spk_color,
-                    "side": spk_side,
-                    "text": turn["text"],
-                    "start_sec": t_start,
-                    "end_sec": t_end,
+                    "role": role_id, "name": spk_name, "color": spk_color, "side": spk_side,
+                    "text": turn["text"], "start_sec": t_start, "end_sec": t_end,
                 })
                 cursor_sec = t_end
 
-            beat_pause = float(voice_cfg.get("pause_after_ms", 200)) / 1000.0
+            beat_pause = float(voice_cfg.get("pause_after_ms", 160)) / 1000.0
             beat_end = cursor_sec + beat_pause
             cursor_sec = beat_end
         else:
@@ -366,29 +432,14 @@ async def main() -> None:
             raw_p = tmp_dir / f"raw_{idx}.mp3"
             clean_p = tmp_dir / f"clean_{idx}.m4a"
             dur, words = await _synth_and_master_utterance(
-                voice_cfg["text"],
-                float(voice_cfg.get("speed", 1.0)),
-                spk,
-                edge_v,
-                raw_p,
-                clean_p,
-                cf_pool,
-                audio_file=voice_cfg.get("audio_file"),
+                voice_cfg["text"], float(voice_cfg.get("speed", 1.0)), spk, edge_v,
+                raw_p, clean_p, cf_pool, audio_file=voice_cfg.get("audio_file"),
             )
-
-            pause_sec = float(voice_cfg.get("pause_after_ms", 250)) / 1000.0
+            pause_sec = float(voice_cfg.get("pause_after_ms", 200)) / 1000.0
             beat_end = beat_start + dur + pause_sec
-
             voice_inputs.append(clean_p)
             voice_delays.append(int(round(beat_start * 1000)))
-
-            for j in range(0, len(words), 3):
-                grp = words[j : j + 3]
-                chunks.append({
-                    "start": beat_start + grp[0][0],
-                    "end": beat_start + grp[-1][1] + 0.08,
-                    "words": [{"s": beat_start + w[0], "e": beat_start + w[1], "t": w[2]} for w in grp],
-                })
+            utterance_words.append((beat_start, words, "", ""))
             cursor_sec = beat_end
 
         for s in b.get("sfx", []):
@@ -401,14 +452,13 @@ async def main() -> None:
         b_copy = dict(b)
         b_copy["start_sec"] = beat_start
         b_copy["end_sec"] = beat_end
-        b_copy["chunks"] = chunks
+        b_copy["_utterance_words"] = utterance_words
         if turns_out:
             b_copy["turns"] = turns_out
-        beats_timeline.append(b_copy)
+        beats_raw.append(b_copy)
 
     total_dur = cursor_sec
 
-    # 2. Mix Voice + Irregular Pauses + SFX + Sidechain-Ducked BGM
     voice_master = tmp_dir / "voice_master.m4a"
     v_cmd = ["ffmpeg", "-loglevel", "error", "-nostats", "-y"]
     v_fc = []
@@ -425,6 +475,23 @@ async def main() -> None:
     v_cmd.extend(["-filter_complex", ";".join(v_fc), "-map", "[vout]", "-c:a", "aac", "-b:a", "192k", str(voice_master)])
     subprocess.run(v_cmd, check=True)
 
+    voice_wav = tmp_dir / "voice_pcm.wav"
+    subprocess.run(
+        ["ffmpeg", "-loglevel", "error", "-nostats", "-y", "-i", str(voice_master), "-ar", "22050", "-ac", "1", str(voice_wav)],
+        check=True,
+    )
+    rms_env, rms_z = _compute_wav_rms(voice_wav, FPS)
+
+    beats_timeline: list[dict[str, Any]] = []
+    for idx, b in enumerate(beats_raw):
+        chunks: list[dict[str, Any]] = []
+        min_s = 1.15 if idx == 0 else 1.45
+        max_s = 1.55 if idx == 0 else 2.25
+        for base_off, words, spk_name, spk_color in b.pop("_utterance_words"):
+            chunks.extend(_chunk_micro_beats(words, base_off, rms_z, min_s=min_s, max_s=max_s, speaker_name=spk_name, speaker_color=spk_color))
+        b["chunks"] = chunks
+        beats_timeline.append(b)
+
     bgm_p = tmp_dir / "bgm_loop.m4a"
     await _fetch_clean_bgm(bgm_p, total_dur + 0.5)
     final_audio = tmp_dir / "final_mix.m4a"
@@ -433,29 +500,39 @@ async def main() -> None:
             "ffmpeg", "-loglevel", "error", "-nostats", "-y",
             "-i", str(voice_master), "-i", str(bgm_p),
             "-filter_complex",
-            "[1:a]volume=-14dB[bgm];[0:a]asplit=2[sc][vox];"
-            "[bgm][sc]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350:knee=2.82843:detection=rms:link=average[ducked_bgm];"
+            "[1:a]volume=-13dB[bgm];[0:a]asplit=2[sc][vox];"
+            "[bgm][sc]sidechaincompress=threshold=0.03:ratio=8:attack=15:release=350:knee=4:detection=rms:link=average[ducked_bgm];"
             "[ducked_bgm][vox]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=7,aresample=48000,aformat=channel_layouts=stereo[out]",
             "-map", "[out]", "-t", f"{total_dur:.3f}", "-c:a", "aac", "-b:a", "192k", str(final_audio),
         ],
         check=True,
     )
 
-    # 3. Pre-fetch Screenshots & Pre-blur AI Backgrounds
     async with async_playwright() as p:
         browser = await _launch_browser(p)
         shot_page = await browser.new_page()
         for idx, b in enumerate(beats_timeline):
             pl = b["visual"]["payload"]
             b["shot_b64"] = await _capture_repo_screenshot(shot_page, pl.get("repo_url", ""), tmp_dir / f"shot_{idx}.png")
-            bg_bytes = await cf_pool.run_binary("@cf/black-forest-labs/flux-1-schnell", {"prompt": pl.get("bg_prompt", "dark tech minimal"), "steps": 4})
-            b["bg_b64"] = _preblur_image(bg_bytes, tmp_dir, idx) if bg_bytes else ""
+            img_path = Path(pl.get("image_file", "")) if pl.get("image_file") else None
+            if img_path and img_path.exists():
+                img_bytes = img_path.read_bytes()
+                b["img_b64"] = base64.b64encode(img_bytes).decode("ascii")
+                b["bg_b64"] = _preblur_image(img_bytes, tmp_dir, idx)
+            else:
+                b["img_b64"] = ""
+                bg_bytes = await cf_pool.run_binary("@cf/black-forest-labs/flux-1-schnell", {"prompt": pl.get("bg_prompt", "dark tech minimal"), "steps": 4})
+                b["bg_b64"] = _preblur_image(bg_bytes, tmp_dir, idx) if bg_bytes else ""
         await shot_page.close()
 
-        # 4. Deterministic 60fps GSAP Render -> FFmpeg Pipe
         render_page = await browser.new_page(viewport={"width": W, "height": H})
         await render_page.goto(Path("stage.html").resolve().as_uri(), wait_until="load")
-        stage_payload = {"meta": cfg["meta"], "total_dur_sec": total_dur, "beats": beats_timeline}
+        stage_payload = {
+            "meta": cfg["meta"],
+            "total_dur_sec": total_dur,
+            "rms_envelope": rms_env,
+            "beats": beats_timeline,
+        }
         await render_page.evaluate(f"window.initStage({json.dumps(stage_payload)})")
 
         total_frames = max(60, int(round(total_dur * FPS)))
@@ -467,7 +544,7 @@ async def main() -> None:
                 "-f", "image2pipe", "-vcodec", "mjpeg", "-framerate", str(FPS), "-i", "-",
                 "-i", str(final_audio),
                 "-map", "0:v", "-map", "1:a",
-                "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p",
+                "-c:v", "libx264", "-preset", "fast", "-crf", "17", "-pix_fmt", "yuv420p",
                 "-c:a", "copy", "-shortest",
                 str(final_mp4),
             ],
@@ -477,16 +554,16 @@ async def main() -> None:
         try:
             for f in range(total_frames):
                 await render_page.evaluate(f"window.seekToFrame({f})")
-                jpg = await render_page.screenshot(type="jpeg", quality=92)
+                jpg = await render_page.screenshot(type="jpeg", quality=95)
                 proc.stdin.write(jpg)
         finally:
             proc.stdin.close()
             if proc.wait() != 0:
-                raise RuntimeError("FFmpeg v5.1 pipe failed")
+                raise RuntimeError("FFmpeg v8.0 pipe failed")
 
         await browser.close()
 
-    print(f"RENDERED v5.1 GSAP 60fps: {final_mp4} ({final_mp4.stat().st_size} bytes, {total_dur:.2f}s, {total_frames} frames)")
+    print(f"RENDERED v8.0 3D-ScreenStudio 60fps: {final_mp4} ({final_mp4.stat().st_size} bytes, {total_dur:.2f}s, {total_frames} frames)")
 
 
 if __name__ == "__main__":
