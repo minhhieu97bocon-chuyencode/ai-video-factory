@@ -1,5 +1,5 @@
-"""v4 Pro Director Shorts Renderer:
-- Audio-First Sync: @cf/deepgram/aura-2-en (10-key CF rotation) + FFmpeg Voice Mastering (-14 LUFS) + @cf/openai/whisper
+"""v5.1 Pro Director Shorts Renderer (Solo + 2-Voice Dialogue Skit):
+- Audio-First Sync: @cf/deepgram/aura-2-en (10-key CF rotation) + Edge-TTS multi-voice fallback + FFmpeg Voice Mastering (-14 LUFS) + @cf/openai/whisper
 - Clean SFX & Dynamic Auto-Ducking: Synthesized CC0 SFX cues + Wikimedia CC0/PD BGM with sidechaincompress
 - Deterministic 60fps GSAP + Playwright: Pre-blurred FLUX.1 backgrounds + stage.html seekToFrame(f) -> FFmpeg pipe
 """
@@ -11,7 +11,9 @@ import base64
 import json
 import os
 import re
+import shutil
 import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -22,7 +24,15 @@ from playwright.async_api import async_playwright
 W, H = 1080, 1920
 FPS = 60
 EDGE_VOICE = "en-US-AndrewNeural"
-UA = "Mozilla/5.0 (compatible; ai-video-factory/4.0; +https://github.com/minhhieu97bocon-chuyencode/ai-video-factory)"
+EDGE_VOICE_MAP = {
+    "orion": "en-US-AndrewNeural",
+    "apollo": "en-US-BrianNeural",
+    "arcas": "en-US-ChristopherNeural",
+    "thalia": "en-US-AvaNeural",
+    "luna": "en-US-EmmaNeural",
+    "athena": "en-US-JennyNeural",
+}
+UA = "Mozilla/5.0 (compatible; ai-video-factory/5.1; +https://github.com/minhhieu97bocon-chuyencode/ai-video-factory)"
 
 
 def _parse_cf_accounts() -> list[tuple[str, str]]:
@@ -109,23 +119,31 @@ def _ffprobe_duration(path: Path) -> float:
     return float(p.stdout.strip() or "3.0")
 
 
-async def _synth_and_master_beat(
-    beat: dict[str, Any],
+async def _synth_and_master_utterance(
+    text: str,
+    speed: float,
     speaker: str,
+    edge_voice_override: str | None,
     raw_path: Path,
     clean_path: Path,
     cf_pool: CloudflarePool,
+    audio_file: str | None = None,
 ) -> tuple[float, list[tuple[float, float, str]]]:
-    text = beat["voice"]["text"]
-    speed = float(beat["voice"].get("speed", 1.0))
-
-    cf_audio = await cf_pool.run_binary("@cf/deepgram/aura-2-en", {"text": text, "speaker": speaker})
-    if cf_audio:
-        raw_path.write_bytes(cf_audio)
-        print(f"TTS: Aura-2 OK ({len(cf_audio)} bytes)")
+    cf_audio = None
+    if audio_file and Path(audio_file).exists():
+        raw_path.write_bytes(Path(audio_file).read_bytes())
+        print(f"TTS [{speaker}]: Using pre-generated audio {audio_file}")
     else:
-        print("TTS: Fallback Edge-TTS")
-        comm = edge_tts.Communicate(text, EDGE_VOICE, rate="+4%")
+        cf_audio = await cf_pool.run_binary("@cf/deepgram/aura-2-en", {"text": text, "speaker": speaker})
+    if audio_file and Path(audio_file).exists():
+        pass
+    elif cf_audio:
+        raw_path.write_bytes(cf_audio)
+        print(f"TTS [{speaker}]: Aura-2 OK ({len(cf_audio)} bytes)")
+    else:
+        ev = edge_voice_override or EDGE_VOICE_MAP.get(speaker.lower(), EDGE_VOICE)
+        print(f"TTS [{speaker} -> {ev}]: Edge-TTS")
+        comm = edge_tts.Communicate(text, ev, rate="+4%")
         buf = bytearray()
         async for ch in comm.stream():
             if ch.get("type") == "audio":
@@ -134,13 +152,13 @@ async def _synth_and_master_beat(
 
     # FFmpeg Voice Mastering Chain (-14 LUFS + deesser + EQ + compressor)
     af = (
-        f"atempo={speed:.3f},"
+        f"silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_silence=0.08:start_threshold=-45dB,areverse,atempo={speed:.3f},"
         "highpass=f=85:poles=2,"
         "equalizer=f=250:t=q:w=1.2:g=-3,"
         "equalizer=f=3200:t=q:w=1.0:g=2.5,"
         "deesser=i=0.4:m=0.5:f=0.5:s=o,"
         "acompressor=threshold=0.08:ratio=3:attack=10:release=120:makeup=1.5:knee=2.82843,"
-        "loudnorm=I=-14:TP=-1.5:LRA=7,aresample=48000"
+        "loudnorm=I=-14:TP=-1.5:LRA=7,aresample=48000,aformat=channel_layouts=stereo"
     )
     subprocess.run(
         ["ffmpeg", "-loglevel", "error", "-nostats", "-y", "-i", str(raw_path), "-af", af, "-c:a", "aac", "-b:a", "192k", str(clean_path)],
@@ -164,6 +182,7 @@ def _build_sfx_bank(sfx_dir: Path) -> dict[str, Path]:
         "whoosh_fast": ["-f", "lavfi", "-i", "anoisesrc=c=pink:d=0.32", "-af", "bandpass=f=900:width_type=h:w=800,afade=t=in:st=0:d=0.14,afade=t=out:st=0.14:d=0.18"],
         "ui_click": ["-f", "lavfi", "-i", "sine=frequency=1250:duration=0.045", "-af", "afade=t=out:st=0.005:d=0.04"],
         "mech_key": ["-f", "lavfi", "-i", "anoisesrc=c=white:d=0.035", "-af", "bandpass=f=2400:w=900,afade=t=out:st=0.005:d=0.03"],
+        "pop_bubble": ["-f", "lavfi", "-i", "sine=frequency=820:duration=0.065", "-af", "afade=t=in:st=0:d=0.005,afade=t=out:st=0.015:d=0.05"],
         "riser_1s": ["-f", "lavfi", "-i", "anoisesrc=c=pink:d=1.0", "-af", "bandpass=f=600:w=500,afade=t=in:st=0:d=0.95,afade=t=out:st=0.95:d=0.05"],
     }
     bank: dict[str, Path] = {}
@@ -211,7 +230,7 @@ async def _fetch_clean_bgm(out_bgm: Path, target_dur: float) -> bool:
             "-f", "lavfi", "-i", f"sine=frequency=110:duration={target_dur:.2f}",
             "-f", "lavfi", "-i", f"sine=frequency=164.81:duration={target_dur:.2f}",
             "-filter_complex", "[0:a][1:a]amix=inputs=2:duration=shortest,lowpass=f=360[a]",
-            "-map", "[a]", "-ar", "48000", "-c:a", "aac", "-b:a", "128k", str(out_bgm),
+            "-map", "[a]", "-ar", "48000", "-ac", "2", "-c:a", "aac", "-b:a", "128k", str(out_bgm),
         ],
         check=True,
     )
@@ -246,8 +265,19 @@ async def _capture_repo_screenshot(shot_page: Any, url: str, out_png: Path) -> s
     return ""
 
 
+async def _launch_browser(p: Any) -> Any:
+    try:
+        return await p.chromium.launch()
+    except Exception:
+        for cand in (shutil.which("chromium"), shutil.which("chromium-browser"), shutil.which("google-chrome")):
+            if cand:
+                return await p.chromium.launch(executable_path=cand, args=["--no-sandbox"])
+        raise
+
+
 async def main() -> None:
-    cfg = json.loads(Path("script.json").read_text(encoding="utf-8"))
+    script_path = Path(sys.argv[1] if len(sys.argv) > 1 else os.getenv("SCRIPT_PATH", "script.json"))
+    cfg = json.loads(script_path.read_text(encoding="utf-8"))
     out_dir = Path("output")
     tmp_dir = Path("tmp_build")
     out_dir.mkdir(exist_ok=True)
@@ -256,9 +286,10 @@ async def main() -> None:
     cf_accounts = _parse_cf_accounts()
     print(f"Loaded {len(cf_accounts)} Cloudflare account(s)")
     cf_pool = CloudflarePool(cf_accounts)
-    speaker = cfg["audio"].get("voice_speaker", "orion")
+    default_speaker = cfg["audio"].get("voice_speaker", "orion")
+    cast = cfg.get("cast", {})
 
-    # 1. Audio-First Synthesis & Mastering per Beat
+    # 1. Audio-First Synthesis & Mastering per Beat (supports solo & multi-turn dialogue)
     beats_timeline: list[dict[str, Any]] = []
     voice_inputs: list[Path] = []
     voice_delays: list[int] = []
@@ -267,16 +298,98 @@ async def main() -> None:
 
     cursor_sec = 0.0
     for idx, b in enumerate(cfg["beats"]):
-        raw_p = tmp_dir / f"raw_{idx}.mp3"
-        clean_p = tmp_dir / f"clean_{idx}.m4a"
-        dur, words = await _synth_and_master_beat(b, speaker, raw_p, clean_p, cf_pool)
-
-        pause_sec = float(b["voice"].get("pause_after_ms", 250)) / 1000.0
         beat_start = cursor_sec
-        beat_end = beat_start + dur + pause_sec
+        chunks: list[dict[str, Any]] = []
+        turns_out: list[dict[str, Any]] = []
 
-        voice_inputs.append(clean_p)
-        voice_delays.append(int(round(beat_start * 1000)))
+        voice_cfg = b["voice"]
+        if "turns" in voice_cfg and isinstance(voice_cfg["turns"], list):
+            for t_idx, turn in enumerate(voice_cfg["turns"]):
+                role_id = turn.get("role", "a")
+                cast_info = cast.get(role_id, {})
+                spk = turn.get("speaker") or cast_info.get("speaker") or default_speaker
+                edge_v = turn.get("edge_voice") or cast_info.get("edge_voice")
+                spk_name = turn.get("name") or cast_info.get("name") or spk.upper()
+                spk_color = turn.get("color") or cast_info.get("color") or "#38BDF8"
+                spk_side = turn.get("side") or cast_info.get("side") or ("left" if t_idx % 2 == 0 else "right")
+
+                raw_p = tmp_dir / f"raw_{idx}_{t_idx}.mp3"
+                clean_p = tmp_dir / f"clean_{idx}_{t_idx}.m4a"
+                dur, words = await _synth_and_master_utterance(
+                    turn["text"],
+                    float(turn.get("speed", 1.03)),
+                    spk,
+                    edge_v,
+                    raw_p,
+                    clean_p,
+                    cf_pool,
+                    audio_file=turn.get("audio_file"),
+                )
+
+                t_start = cursor_sec
+                t_pause = float(turn.get("pause_after_ms", 140)) / 1000.0
+                t_end = t_start + dur + t_pause
+
+                voice_inputs.append(clean_p)
+                voice_delays.append(int(round(t_start * 1000)))
+
+                if "pop_bubble" in sfx_bank:
+                    sfx_events.append((sfx_bank["pop_bubble"], max(0, int(round(t_start * 1000))), -16.0))
+
+                for j in range(0, len(words), 3):
+                    grp = words[j : j + 3]
+                    chunks.append({
+                        "start": t_start + grp[0][0],
+                        "end": t_start + grp[-1][1] + 0.08,
+                        "speaker_name": spk_name,
+                        "speaker_color": spk_color,
+                        "words": [{"s": t_start + w[0], "e": t_start + w[1], "t": w[2]} for w in grp],
+                    })
+
+                turns_out.append({
+                    "role": role_id,
+                    "name": spk_name,
+                    "color": spk_color,
+                    "side": spk_side,
+                    "text": turn["text"],
+                    "start_sec": t_start,
+                    "end_sec": t_end,
+                })
+                cursor_sec = t_end
+
+            beat_pause = float(voice_cfg.get("pause_after_ms", 200)) / 1000.0
+            beat_end = cursor_sec + beat_pause
+            cursor_sec = beat_end
+        else:
+            spk = voice_cfg.get("speaker", default_speaker)
+            edge_v = voice_cfg.get("edge_voice")
+            raw_p = tmp_dir / f"raw_{idx}.mp3"
+            clean_p = tmp_dir / f"clean_{idx}.m4a"
+            dur, words = await _synth_and_master_utterance(
+                voice_cfg["text"],
+                float(voice_cfg.get("speed", 1.0)),
+                spk,
+                edge_v,
+                raw_p,
+                clean_p,
+                cf_pool,
+                audio_file=voice_cfg.get("audio_file"),
+            )
+
+            pause_sec = float(voice_cfg.get("pause_after_ms", 250)) / 1000.0
+            beat_end = beat_start + dur + pause_sec
+
+            voice_inputs.append(clean_p)
+            voice_delays.append(int(round(beat_start * 1000)))
+
+            for j in range(0, len(words), 3):
+                grp = words[j : j + 3]
+                chunks.append({
+                    "start": beat_start + grp[0][0],
+                    "end": beat_start + grp[-1][1] + 0.08,
+                    "words": [{"s": beat_start + w[0], "e": beat_start + w[1], "t": w[2]} for w in grp],
+                })
+            cursor_sec = beat_end
 
         for s in b.get("sfx", []):
             cue = s["cue"]
@@ -285,22 +398,13 @@ async def main() -> None:
                 t_ms = int(round((beat_end * 1000 + off) if off < 0 else (beat_start * 1000 + off)))
                 sfx_events.append((sfx_bank[cue], max(0, t_ms), float(s.get("gain_db", -12))))
 
-        # Group words into 2-3 word dynamic chunks with absolute timestamps
-        chunks: list[dict[str, Any]] = []
-        for j in range(0, len(words), 3):
-            grp = words[j : j + 3]
-            chunks.append({
-                "start": beat_start + grp[0][0],
-                "end": beat_start + grp[-1][1] + 0.08,
-                "words": [{"s": beat_start + w[0], "e": beat_start + w[1], "t": w[2]} for w in grp],
-            })
-
         b_copy = dict(b)
         b_copy["start_sec"] = beat_start
         b_copy["end_sec"] = beat_end
         b_copy["chunks"] = chunks
+        if turns_out:
+            b_copy["turns"] = turns_out
         beats_timeline.append(b_copy)
-        cursor_sec = beat_end
 
     total_dur = cursor_sec
 
@@ -331,7 +435,7 @@ async def main() -> None:
             "-filter_complex",
             "[1:a]volume=-14dB[bgm];[0:a]asplit=2[sc][vox];"
             "[bgm][sc]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350:knee=2.82843:detection=rms:link=average[ducked_bgm];"
-            "[ducked_bgm][vox]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=7,aresample=48000[out]",
+            "[ducked_bgm][vox]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=7,aresample=48000,aformat=channel_layouts=stereo[out]",
             "-map", "[out]", "-t", f"{total_dur:.3f}", "-c:a", "aac", "-b:a", "192k", str(final_audio),
         ],
         check=True,
@@ -339,7 +443,7 @@ async def main() -> None:
 
     # 3. Pre-fetch Screenshots & Pre-blur AI Backgrounds
     async with async_playwright() as p:
-        browser = await p.chromium.launch()
+        browser = await _launch_browser(p)
         shot_page = await browser.new_page()
         for idx, b in enumerate(beats_timeline):
             pl = b["visual"]["payload"]
@@ -355,7 +459,8 @@ async def main() -> None:
         await render_page.evaluate(f"window.initStage({json.dumps(stage_payload)})")
 
         total_frames = max(60, int(round(total_dur * FPS)))
-        final_mp4 = out_dir / "ai_short.mp4"
+        out_name = cfg.get("meta", {}).get("output_filename", "ai_short.mp4")
+        final_mp4 = out_dir / out_name
         proc = subprocess.Popen(
             [
                 "ffmpeg", "-loglevel", "error", "-nostats", "-y",
@@ -377,11 +482,11 @@ async def main() -> None:
         finally:
             proc.stdin.close()
             if proc.wait() != 0:
-                raise RuntimeError("FFmpeg v4 pipe failed")
+                raise RuntimeError("FFmpeg v5.1 pipe failed")
 
         await browser.close()
 
-    print(f"RENDERED v4 GSAP 60fps: {final_mp4} ({final_mp4.stat().st_size} bytes, {total_dur:.2f}s, {total_frames} frames)")
+    print(f"RENDERED v5.1 GSAP 60fps: {final_mp4} ({final_mp4.stat().st_size} bytes, {total_dur:.2f}s, {total_frames} frames)")
 
 
 if __name__ == "__main__":
